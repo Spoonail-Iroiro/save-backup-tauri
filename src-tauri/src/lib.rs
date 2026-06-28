@@ -12,3 +12,12 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_test1() {
+        println!("Hello, test!");
+    }
+}
