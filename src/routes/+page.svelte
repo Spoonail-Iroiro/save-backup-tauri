@@ -3,14 +3,14 @@
 	import { resolve } from '$app/paths';
 	import AppShell from '$lib/components/AppShell.svelte';
 	import CommonButton from '$lib/components/CommonButton.svelte';
-	import { getProfiles } from '$lib/mock/mock-data';
-	import type { Profile } from '$lib/types/profile';
+	import type { ProfileSummary } from '$lib/types/profile';
+	import type { PageProps } from './$types';
 
-	let profiles = getProfiles(30);
+	let { data }: PageProps = $props();
 
-	let selected: Profile | null = $state(profiles?.[0]);
+	let selected: ProfileSummary | null = $state(null);
 
-	function onRowClick(profile: Profile) {
+	function onRowClick(profile: ProfileSummary) {
 		selected = profile;
 	}
 
@@ -37,7 +37,7 @@
 		<div class="flex-2/3 max-h-dvh p-main-container table-wrap scrollbar-gutter-stable">
 			<table class="table">
 				<tbody class="[&>tr]:hover:bg-surface-100-900 [&>tr.sel]:bg-surface-200-800">
-					{#each profiles as p (p.id)}
+					{#each data.summaries as p (p.id)}
 						<tr onclick={() => onRowClick(p)} class={[{ sel: p.id === selected?.id }]}>
 							<td>{p.name}</td>
 						</tr>
@@ -53,6 +53,8 @@
 			<p><CommonButton onclick={goToEdit}>Edit</CommonButton></p>
 			<hr class="hr" />
 			<p><CommonButton onclick={goToNew}>New</CommonButton></p>
+
+			<a href={resolve('/playground')}>Test</a>
 		</div>
 	</main>
 </AppShell>

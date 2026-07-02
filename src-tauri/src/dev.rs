@@ -1,13 +1,55 @@
+use std::path::PathBuf;
+
+use crate::app::profile::Profile;
+
+pub fn mock_profiles(n: usize) -> Vec<Profile> {
+    let mut rtn = Vec::new();
+
+    rtn.push(Profile::new("New1", PathBuf::from("C:\\test1")));
+    rtn.push(Profile::new("New2", PathBuf::from("C:\\test1")));
+    rtn.push(Profile::new("New3", PathBuf::from("C:\\test1")));
+
+    rtn
+}
+
 #[cfg(test)]
 mod tests {
-    use crate::profile::Profile;
+    use std::{
+        path::{Path, PathBuf},
+        sync::Mutex,
+    };
 
-    use super::*;
+    // use super::*;
     use uuid::Uuid;
+
+    use crate::app::{profile::Profile, profile_service::ProfileService};
 
     #[test]
     fn test_dev() {
-        let profile = Profile::new("New profile");
+        // let profile = Profile::new("New profile");
+
+        // println!("{}", serde_json::to_string(&profile).unwrap());
+    }
+
+    #[test]
+    fn test_profile_service() {
+        let mut service = Mutex::new(ProfileService::new());
+        let mut profile = Profile::new("New", PathBuf::from("C:\\somepath"));
+        {
+            let service = service.get_mut().unwrap();
+
+            while let Err(failed) = service.add(profile) {
+                profile = Profile::new_with_new_id(failed.0);
+            }
+
+            println!("{}", service.profiles.len());
+        }
+    }
+
+    #[test]
+    fn test_serialize() {
+        let dummy_path = PathBuf::from("C:\\path\\to\\dummy\\dir");
+        let profile = Profile::new("New profile", dummy_path);
 
         println!("{}", serde_json::to_string(&profile).unwrap());
     }
