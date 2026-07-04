@@ -3,8 +3,8 @@
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
+  import MessageDialog from '$lib/components/dialog/MessageDialog.svelte';
   import DirectorySelector from '$lib/components/DirectorySelector.svelte';
-  import MessageDialog from '$lib/components/MessageDialog.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
   import { isErrorResponse } from '$lib/types/error_response';
 
