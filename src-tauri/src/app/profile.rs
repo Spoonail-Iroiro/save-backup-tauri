@@ -4,15 +4,18 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+use specta::Type;
 use uuid::Uuid;
 
-use crate::core::backup_option::BackupOption;
+use crate::{app::json_i64_compat, core::backup_option::BackupOption};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
 pub struct Profile {
     pub id: Uuid,
     pub name: String,
-    pub source_dir: PathBuf, // TODO: proper type
+    pub source_dir: PathBuf,
+    #[serde(with = "json_i64_compat")]
+    #[specta(type = String)]
     pub created_at: i64,
     pub backup_option: BackupOption,
 }
@@ -43,7 +46,7 @@ impl Profile {
     }
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Type)]
 pub struct ProfileSummary {
     id: Uuid,
     name: String,
@@ -69,4 +72,11 @@ mod tests {
 
         println!("{}", serde_json::to_string(&profile).unwrap());
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+pub struct ProfileCreateRequest {
+    pub name: String,
+    pub source_dir: PathBuf,
+    pub backup_option: BackupOption,
 }

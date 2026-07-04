@@ -6,7 +6,7 @@
   import MessageDialog from '$lib/components/dialog/MessageDialog.svelte';
   import DirectorySelector from '$lib/components/DirectorySelector.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
-  import { isErrorResponse } from '$lib/types/error_response';
+  import type { ErrorResponse } from '$lib/types/bindings';
 
   let name = $state('');
   let source = $state('');
@@ -21,9 +21,8 @@
     isDialogOpen = true;
   }
 
-  function onError(err: unknown) {
-    const message = isErrorResponse(err) ? `${err.message}` : `${err}`;
-    openMessageDialog(message);
+  function onError(err: ErrorResponse) {
+    openMessageDialog(err.message);
   }
 </script>
 

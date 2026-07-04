@@ -1,9 +1,8 @@
-import { invoke } from '@tauri-apps/api/core';
+import { commands } from '$lib/types/bindings';
 import type { PageLoad } from '../profiles/[profileId]/backups/$types';
-import type { ProfileSummary } from '$lib/types/profile';
 
 export const load: PageLoad = async () => {
-  const summaries: ProfileSummary[] = await invoke('get_profile_summaries');
+  const summaries = await commands.getProfileSummaries();
 
   return {
     summaries

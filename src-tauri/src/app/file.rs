@@ -1,6 +1,6 @@
-use std::{fmt::Display, path::PathBuf};
+use std::path::PathBuf;
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use tauri::Runtime;
 use tauri_plugin_dialog::DialogExt;
 use thiserror::Error;
@@ -36,7 +36,7 @@ pub fn select_directory_utf8<R: Runtime>(
 mod tests {
     use std::ops::Deref;
 
-    use serde_json::Value::{self, Object};
+    use serde_json::Value::{self};
 
     use crate::app::error_response::ErrorResponse;
 

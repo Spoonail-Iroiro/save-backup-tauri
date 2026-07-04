@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { invoke } from '@tauri-apps/api/core';
+  import { commands, type ErrorResponse } from '$lib/types/bindings';
   import CommonButton from './CommonButton.svelte';
 
   let { label, id, onError = null, value = $bindable() }: PropType = $props();
@@ -8,18 +8,18 @@
     label: string;
     id: string;
     value: string;
-    onError?: ((err: unknown) => void) | null;
+    onError?: ((err: ErrorResponse) => void) | null;
   };
 
   async function onclick() {
-    try {
-      const result: string | null = await invoke('select_directory');
-      if (result == null) {
+    const response = await commands.selectDirectory(); //invoke('select_directory');
+    if (response.status === 'ok') {
+      if (response.data == null) {
         return;
       }
-      value = result;
-    } catch (err) {
-      onError?.(err);
+      value = response.data;
+    } else {
+      onError?.(response.error);
     }
   }
 </script>

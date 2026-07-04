@@ -1,6 +1,9 @@
 use std::path::PathBuf;
 
-use crate::app::profile::Profile;
+use serde::{Deserialize, Serialize};
+use specta::Type;
+
+use crate::app::{json_i64_compat, profile::Profile};
 
 pub fn mock_profiles(n: usize) -> Vec<Profile> {
     let mut rtn = Vec::new();
@@ -12,19 +15,27 @@ pub fn mock_profiles(n: usize) -> Vec<Profile> {
     rtn
 }
 
+#[derive(Debug, Clone, Deserialize, Serialize, Type)]
+struct WithSample {
+    name: String,
+    #[specta(type = String)]
+    #[serde(with = "json_i64_compat")]
+    created_at: i64,
+}
+
 #[cfg(test)]
 mod tests {
-    use std::{
-        path::{Path, PathBuf},
-        sync::Mutex,
-    };
+    use std::{path::PathBuf, sync::Mutex};
 
     // use super::*;
     use uuid::Uuid;
 
-    use crate::app::{
-        error_response::ErrorResponse, file::FileError, profile::Profile,
-        profile_service::ProfileService,
+    use crate::{
+        app::{
+            error_response::ErrorResponse, file::FileError, profile::Profile,
+            profile_service::ProfileService,
+        },
+        dev::WithSample,
     };
 
     #[test]
@@ -35,10 +46,19 @@ mod tests {
     }
 
     #[test]
-    fn test_dev() {
-        // let profile = Profile::new("New profile");
+    fn test_dev() {}
 
-        // println!("{}", serde_json::to_string(&profile).unwrap());
+    #[test]
+    fn test_serde_serde_with() {
+        let sample_data = WithSample {
+            name: "foo".to_string(),
+            created_at: 98492289742,
+        };
+
+        let json_str = serde_json::to_string(&sample_data).unwrap();
+        println!("{json_str}");
+        let desered: WithSample = serde_json::from_str(&json_str).unwrap();
+        println!("{desered:?}");
     }
 
     #[test]

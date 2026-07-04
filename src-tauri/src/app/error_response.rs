@@ -1,8 +1,9 @@
 use std::fmt::Display;
 
 use serde::Serialize;
+use specta::Type;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Type)]
 pub struct ErrorResponse {
     // Code to distinguish rust errors in typescript (for example, for additional message for each error)
     kind: String,
