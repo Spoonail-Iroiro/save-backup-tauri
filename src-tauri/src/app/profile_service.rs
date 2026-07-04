@@ -13,13 +13,6 @@ pub struct ProfileService {
 #[error("Profile id is not unique: {}", self.0.id)]
 pub struct UniqueIdError(pub Profile);
 
-// impl Display for UniqueIdError {
-//     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-//         write!(f, "Profile id is not unique: {}", self.0.id)
-//     }
-// }
-// impl Error for UniqueIdError {}
-
 impl ProfileService {
     pub fn new() -> Self {
         Self {

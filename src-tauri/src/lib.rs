@@ -1,10 +1,11 @@
-use std::{ops::DerefMut, sync::Mutex};
+use std::{path::PathBuf, sync::Mutex};
 
 use tauri::{Manager, Runtime};
 use uuid::Uuid;
 
 use crate::{
     app::{
+        file::{select_directory_utf8, FileError},
         profile::{Profile, ProfileSummary},
         profile_service::ProfileService,
         SharedProfileService,
@@ -36,25 +37,27 @@ fn with_service_profile<R: Runtime, T>(
     f(&service)
 }
 
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 #[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
-
-#[tauri::command]
-fn get_profile_summaries<R: Runtime>(app: tauri::AppHandle<R>) -> Vec<ProfileSummary> {
+async fn get_profile_summaries<R: Runtime>(app: tauri::AppHandle<R>) -> Vec<ProfileSummary> {
     with_service_profile(&app, |service| service.get_summaries())
 }
 
 #[tauri::command]
-fn get_profile<R: Runtime>(id: Uuid, app: tauri::AppHandle<R>) -> Option<Profile> {
+async fn get_profile<R: Runtime>(id: Uuid, app: tauri::AppHandle<R>) -> Option<Profile> {
     with_service_profile(&app, |service| service.get(id).cloned())
+}
+
+#[tauri::command]
+async fn select_directory<R: Runtime>(
+    app: tauri::AppHandle<R>,
+) -> Result<Option<PathBuf>, FileError> {
+    select_directory_utf8(app)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .manage(Mutex::new(ProfileService::new()))
         .setup(|app| {
             let state = app.state::<SharedProfileService>();
@@ -68,9 +71,9 @@ pub fn run() {
         })
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
-            greet,
             get_profile_summaries,
-            get_profile
+            get_profile,
+            select_directory
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

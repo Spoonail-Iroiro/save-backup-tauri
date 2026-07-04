@@ -1,65 +1,65 @@
 .bg-layer0 {
-  background-color: light-dark(var(--color-surface-100), var(--color-surface-950));
+	background-color: light-dark(var(--color-surface-100), var(--color-surface-950));
 }
 .bg-layer1 {
-  background-color: light-dark(var(--color-surface-50), var(--color-surface-900));
+	background-color: light-dark(var(--color-surface-50), var(--color-surface-900));
 }
 
 .p-main-container {
-  @apply p-2.5;
+	@apply p-2.5;
 }
 
 .vgap-contents {
-  @apply gap-2;
+	@apply gap-2;
 }
 
 .hgap-common {
-  @apply gap-2;
+	@apply gap-2;
 }
 
 .gap-form-button {
-  @apply gap-1;
+	@apply gap-1;
 }
 
 [data-theme='cerberus'] {
-  /* --spacing: 0.22rem;
+	/* --spacing: 0.22rem;
 	--radius-container: 0.375rem;
 	--heading-font-weight: bolder; */
-  --spacing: 0.22rem;
+	--spacing: 0.22rem;
 
-  --color-primary-50: oklch(97.67% 0.02 213.33deg);
-  --color-primary-100: oklch(90.29% 0.02 225.69deg);
-  --color-primary-200: oklch(82.88% 0.02 230.57deg);
-  --color-primary-300: oklch(75.14% 0.02 237.74deg);
-  --color-primary-400: oklch(67.38% 0.03 240.84deg);
-  --color-primary-500: oklch(59.25% 0.03 248.34deg);
-  --color-primary-600: oklch(53.28% 0.03 245.3deg);
-  --color-primary-700: oklch(47.17% 0.04 242.64deg);
-  --color-primary-800: oklch(40.69% 0.04 244.56deg);
-  --color-primary-900: oklch(34.18% 0.04 242.6deg);
-  --color-primary-950: oklch(27.44% 0.04 241.59deg);
+	--color-primary-50: oklch(97.67% 0.02 213.33deg);
+	--color-primary-100: oklch(90.29% 0.02 225.69deg);
+	--color-primary-200: oklch(82.88% 0.02 230.57deg);
+	--color-primary-300: oklch(75.14% 0.02 237.74deg);
+	--color-primary-400: oklch(67.38% 0.03 240.84deg);
+	--color-primary-500: oklch(59.25% 0.03 248.34deg);
+	--color-primary-600: oklch(53.28% 0.03 245.3deg);
+	--color-primary-700: oklch(47.17% 0.04 242.64deg);
+	--color-primary-800: oklch(40.69% 0.04 244.56deg);
+	--color-primary-900: oklch(34.18% 0.04 242.6deg);
+	--color-primary-950: oklch(27.44% 0.04 241.59deg);
 
-  --color-secondary-50: oklch(95% 0.04 177.19deg);
-  --color-secondary-100: oklch(87.5% 0.04 178.61deg);
-  --color-secondary-200: oklch(80.06% 0.04 178.47deg);
-  --color-secondary-300: oklch(72.27% 0.03 177.27deg);
-  --color-secondary-400: oklch(64.45% 0.04 177.05deg);
-  --color-secondary-500: oklch(56.16% 0.04 178.49deg);
-  --color-secondary-600: oklch(50.48% 0.03 176.57deg);
-  --color-secondary-700: oklch(44.61% 0.03 177.7deg);
-  --color-secondary-800: oklch(38.31% 0.03 177.68deg);
-  --color-secondary-900: oklch(31.97% 0.02 179.32deg);
-  --color-secondary-950: oklch(25.35% 0.02 175.96deg);
+	--color-secondary-50: oklch(95% 0.04 177.19deg);
+	--color-secondary-100: oklch(87.5% 0.04 178.61deg);
+	--color-secondary-200: oklch(80.06% 0.04 178.47deg);
+	--color-secondary-300: oklch(72.27% 0.03 177.27deg);
+	--color-secondary-400: oklch(64.45% 0.04 177.05deg);
+	--color-secondary-500: oklch(56.16% 0.04 178.49deg);
+	--color-secondary-600: oklch(50.48% 0.03 176.57deg);
+	--color-secondary-700: oklch(44.61% 0.03 177.7deg);
+	--color-secondary-800: oklch(38.31% 0.03 177.68deg);
+	--color-secondary-900: oklch(31.97% 0.02 179.32deg);
+	--color-secondary-950: oklch(25.35% 0.02 175.96deg);
 
-  --color-tertiary-50: oklch(91.28% 0.03 32.1deg);
-  --color-tertiary-100: oklch(83.83% 0.03 32.61deg);
-  --color-tertiary-200: oklch(76.33% 0.03 30.27deg);
-  --color-tertiary-300: oklch(68.73% 0.03 33.73deg);
-  --color-tertiary-400: oklch(60.83% 0.03 31.26deg);
-  --color-tertiary-500: oklch(52.54% 0.03 31.83deg);
-  --color-tertiary-600: oklch(47.54% 0.03 29.71deg);
-  --color-tertiary-700: oklch(42.4% 0.03 27.38deg);
-  --color-tertiary-800: oklch(37.49% 0.03 24.84deg);
-  --color-tertiary-900: oklch(32.03% 0.03 22.12deg);
-  --color-tertiary-950: oklch(26.35% 0.03 19.26deg);
+	--color-tertiary-50: oklch(91.28% 0.03 32.1deg);
+	--color-tertiary-100: oklch(83.83% 0.03 32.61deg);
+	--color-tertiary-200: oklch(76.33% 0.03 30.27deg);
+	--color-tertiary-300: oklch(68.73% 0.03 33.73deg);
+	--color-tertiary-400: oklch(60.83% 0.03 31.26deg);
+	--color-tertiary-500: oklch(52.54% 0.03 31.83deg);
+	--color-tertiary-600: oklch(47.54% 0.03 29.71deg);
+	--color-tertiary-700: oklch(42.4% 0.03 27.38deg);
+	--color-tertiary-800: oklch(37.49% 0.03 24.84deg);
+	--color-tertiary-900: oklch(32.03% 0.03 22.12deg);
+	--color-tertiary-950: oklch(26.35% 0.03 19.26deg);
 }
