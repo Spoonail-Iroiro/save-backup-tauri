@@ -1,7 +1,10 @@
 use std::sync::Mutex;
 
+use serde::Serialize;
+
 use crate::app::profile_service::ProfileService;
 
+pub mod error_response;
 pub mod file;
 pub mod profile;
 pub mod profile_service;

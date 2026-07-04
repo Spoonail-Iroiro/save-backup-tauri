@@ -22,7 +22,17 @@ mod tests {
     // use super::*;
     use uuid::Uuid;
 
-    use crate::app::{profile::Profile, profile_service::ProfileService};
+    use crate::app::{
+        error_response::ErrorResponse, file::FileError, profile::Profile,
+        profile_service::ProfileService,
+    };
+
+    #[test]
+    fn test_into_error_response() {
+        let converted: ErrorResponse = FileError::PathNotUtf8Error.into();
+        println!("{}", converted);
+        println!("{}", serde_json::to_string(&converted).unwrap());
+    }
 
     #[test]
     fn test_dev() {

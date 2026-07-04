@@ -2,11 +2,25 @@
   import { invoke } from '@tauri-apps/api/core';
   import CommonButton from './CommonButton.svelte';
 
-  let { label, id, value = $bindable() } = $props();
+  let { label, id, onError = null, value = $bindable() }: PropType = $props();
+
+  type PropType = {
+    label: string;
+    id: string;
+    value: string;
+    onError?: ((err: unknown) => void) | null;
+  };
 
   async function onclick() {
-    const result = await invoke('select_directory');
-    console.log(result);
+    try {
+      const result: string | null = await invoke('select_directory');
+      if (result == null) {
+        return;
+      }
+      value = result;
+    } catch (err) {
+      onError?.(err);
+    }
   }
 </script>
 

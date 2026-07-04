@@ -5,6 +5,7 @@ use uuid::Uuid;
 
 use crate::{
     app::{
+        error_response::ErrorResponse,
         file::{select_directory_utf8, FileError},
         profile::{Profile, ProfileSummary},
         profile_service::ProfileService,
@@ -50,8 +51,8 @@ async fn get_profile<R: Runtime>(id: Uuid, app: tauri::AppHandle<R>) -> Option<P
 #[tauri::command]
 async fn select_directory<R: Runtime>(
     app: tauri::AppHandle<R>,
-) -> Result<Option<PathBuf>, FileError> {
-    select_directory_utf8(app)
+) -> Result<Option<PathBuf>, ErrorResponse> {
+    select_directory_utf8(app).map_err(Into::into)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

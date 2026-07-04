@@ -4,14 +4,27 @@
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
   import DirectorySelector from '$lib/components/DirectorySelector.svelte';
-  import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
+  import MessageDialog from '$lib/components/MessageDialog.svelte';
+  import PaneTitle from '$lib/components/PaneTitle.svelte';
+  import { isErrorResponse } from '$lib/types/error_response';
 
+  let name = $state('');
   let source = $state('');
+  let destination = $state('');
+  let restore = $state('');
 
-  const className =
-    'transition transition-discrete opacity-0 starting:data-[state=open]:opacity-0 data-[state=open]:opacity-100';
+  let isDialogOpen = $state(false);
+  let dialogMessage = $state('');
 
-  let opened = $state(false);
+  function openMessageDialog(message: string) {
+    dialogMessage = message;
+    isDialogOpen = true;
+  }
+
+  function onError(err: unknown) {
+    const message = isErrorResponse(err) ? `${err.message}` : `${err}`;
+    openMessageDialog(message);
+  }
 </script>
 
 <AppShell>
@@ -21,49 +34,20 @@
         >Cancel (discard changes)</button
       >
     </div>
-    <DirectorySelector id="source" label="Source" bind:value={source} />
+    <PaneTitle>New Profile</PaneTitle>
     <div>
-      <label for="destination">Destination</label>
-      <div class="flex gap-form-button">
-        <input type="text" name="destination" id="destination" class="input" />
-        <CommonButton>Select</CommonButton>
-      </div>
+      <label for="name">Name</label>
+      <input type="text" name="name" id="name" autocomplete="off" bind:value={name} class="input" />
     </div>
+    <DirectorySelector id="source" label="Source" bind:value={source} {onError} />
+    <DirectorySelector id="destination" label="Destination" bind:value={destination} {onError} />
+    <DirectorySelector id="restore" label="Restore" bind:value={restore} {onError} />
     <hr class="hr" />
     <div class="flex flex-row justify-end hgap-common">
-      <CommonButton>Update</CommonButton>
+      <CommonButton>OK</CommonButton>
       <!-- <CommonButton>Cancel</CommonButton> -->
     </div>
-    <p>
-      <CommonButton
-        onclick={() => {
-          opened = true;
-        }}>Open!</CommonButton
-      >
-    </p>
-    <Dialog open={opened} onOpenChange={(e) => (opened = e.open)}>
-      <Portal>
-        <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/60" />
-        <Dialog.Positioner class="fixed inset-0 z-50 flex justify-center items-center">
-          <Dialog.Content
-            class="bg-surface-100-900 min-w-3xs max-w-lg p-4 flex flex-col gap-4 shadow-md {className}"
-          >
-            <div class="flex flex-col vgap-contents">
-              <Dialog.Title class="text-xl font-bold">Error</Dialog.Title>
-              <Dialog.Description
-                >This is a description! This is a description! This is a description!This is a
-                description! This is a description! This is a description!</Dialog.Description
-              >
-            </div>
-            <footer class="flex flex-row justify-end">
-              <Dialog.CloseTrigger class="btn preset-outlined-surface-500"
-                >Close!</Dialog.CloseTrigger
-              >
-            </footer>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog>
+    <MessageDialog bind:open={isDialogOpen} title="Error">{dialogMessage}</MessageDialog>
   </main>
 </AppShell>
 
