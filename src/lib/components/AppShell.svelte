@@ -5,8 +5,3 @@
 <div class="appshell flex justify-center">
   {@render children()}
 </div>
-
-<style>
-  .appshell {
-  }
-</style>
