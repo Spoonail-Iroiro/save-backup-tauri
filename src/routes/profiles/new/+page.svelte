@@ -8,7 +8,7 @@
   import MessageDialog from '$lib/components/dialog/MessageDialog.svelte';
   import DirectorySelector from '$lib/components/DirectorySelector.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
-  import { commands, type ErrorResponse } from '$lib/types/bindings';
+  import { commands, type ErrorResponse, type ProfileCreateRequest } from '$lib/types/bindings';
 
   let name = $state('');
   let source = $state('');
@@ -34,11 +34,12 @@
   async function onCreate() {
     processing = true;
     try {
-      const checkResponse = await commands.checkCreateRequest({
+      const req: ProfileCreateRequest = {
         name,
         source_dir: source,
         backup_option: { method: 'All' }
-      });
+      };
+      const checkResponse = await commands.checkCreateRequest(req);
 
       if (checkResponse.kind === 'ShowError') {
         openMessageDialog(checkResponse.message);
@@ -52,7 +53,9 @@
         }
       }
 
-      console.log('Doing!');
+      await commands.createProfile(req);
+
+      goto(resolve('/'));
     } finally {
       processing = false;
     }
