@@ -9,7 +9,8 @@ use crate::{
     app::{
         error_response::ErrorResponse,
         file::select_directory_utf8,
-        profile::{Profile, ProfileSummary},
+        profile::Profile,
+        profile_dto::{ProfileCreateRequest, ProfileSummary},
         profile_service::ProfileService,
         SharedProfileService,
     },
@@ -20,15 +21,15 @@ mod app;
 mod core;
 mod dev;
 
-// fn with_service_profile_mut<T>(
-//     app: &tauri::AppHandle,
-//     f: impl FnOnce(&mut ProfileService) -> T,
-// ) -> T {
-//     let state = app.state::<SharedProfileService>();
-//     let mut service = state.lock().unwrap();
+fn with_service_profile_mut<T>(
+    app: &tauri::AppHandle,
+    f: impl FnOnce(&mut ProfileService) -> T,
+) -> T {
+    let state = app.state::<SharedProfileService>();
+    let mut service = state.lock().unwrap();
 
-//     f(&mut service)
-// }
+    f(&mut service)
+}
 
 fn with_service_profile<T>(app: &tauri::AppHandle, f: impl FnOnce(&ProfileService) -> T) -> T {
     let state = app.state::<SharedProfileService>();
@@ -47,8 +48,32 @@ async fn get_profile_summaries(app: tauri::AppHandle) -> Vec<ProfileSummary> {
 
 #[tauri::command]
 #[specta::specta]
-async fn get_profile(id: Uuid, app: tauri::AppHandle) -> Option<Profile> {
+async fn get_profile(app: tauri::AppHandle, id: Uuid) -> Option<Profile> {
     with_service_profile(&app, |service| service.get(id).cloned())
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn check_create_request(app: tauri::AppHandle, request: ProfileCreateRequest) {
+    with_service_profile_mut(&app, |service| {
+        let mut new_profile: Profile = request.into();
+
+        while let Err(failed) = service.add(new_profile) {
+            new_profile = Profile::new_with_new_id(failed.0);
+        }
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn create_profile(app: tauri::AppHandle, request: ProfileCreateRequest) {
+    with_service_profile_mut(&app, |service| {
+        let mut new_profile: Profile = request.into();
+
+        while let Err(failed) = service.add(new_profile) {
+            new_profile = Profile::new_with_new_id(failed.0);
+        }
+    })
 }
 
 #[tauri::command]
@@ -57,19 +82,13 @@ async fn select_directory(app: tauri::AppHandle) -> Result<Option<PathBuf>, Erro
     select_directory_utf8(app).map_err(Into::into)
 }
 
-#[tauri::command]
-#[specta::specta]
-async fn specta_test(app: tauri::AppHandle) -> String {
-    with_service_profile(&app, |service| service.get_summaries().len().to_string())
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri_specta::Builder::new().commands(collect_commands![
         get_profile,
         get_profile_summaries,
+        create_profile,
         select_directory,
-        specta_test
     ]);
 
     #[cfg(debug_assertions)]

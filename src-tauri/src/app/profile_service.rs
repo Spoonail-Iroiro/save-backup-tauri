@@ -2,7 +2,11 @@ use std::collections::HashMap;
 
 use uuid::Uuid;
 
-use crate::app::profile::{Profile, ProfileSummary};
+use crate::app::{
+    profile::Profile,
+    profile_dto::{ProfileCreateRequest, ProfileSummary},
+    required_action::RequiredAction,
+};
 use thiserror::Error;
 
 pub struct ProfileService {
@@ -35,6 +39,22 @@ impl ProfileService {
 
     pub fn get_summaries(&self) -> Vec<ProfileSummary> {
         self.profiles.iter().map(|p| p.1.into()).collect()
+    }
+
+    pub fn check_create_request(&self, request: ProfileCreateRequest) -> RequiredAction {
+        if request.name.is_empty() {
+            return RequiredAction::ShowError {
+                message: "Name shouldn't be empty".to_string(),
+            };
+        }
+
+        if request.source_dir.is_dir() {
+            return RequiredAction::ShowError {
+                message: "Source directory doesn't exist, or not a directory".to_string(),
+            };
+        }
+
+        RequiredAction::Ok
     }
 }
 

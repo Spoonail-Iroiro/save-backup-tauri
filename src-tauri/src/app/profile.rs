@@ -46,21 +46,6 @@ impl Profile {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Type)]
-pub struct ProfileSummary {
-    id: Uuid,
-    name: String,
-}
-
-impl From<&Profile> for ProfileSummary {
-    fn from(value: &Profile) -> Self {
-        ProfileSummary {
-            id: value.id,
-            name: value.name.clone(),
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -72,11 +57,4 @@ mod tests {
 
         println!("{}", serde_json::to_string(&profile).unwrap());
     }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
-pub struct ProfileCreateRequest {
-    pub name: String,
-    pub source_dir: PathBuf,
-    pub backup_option: BackupOption,
 }

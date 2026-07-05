@@ -11,9 +11,9 @@ export const commands = {
 	created_at: string,
 	backup_option: BackupOption,
 } | null>("get_profile", { id }),
-	getProfileSummaries: () => __TAURI_INVOKE<ProfileSummary[]>("get_profile_summaries"),
+	getProfileSummaries: () => __TAURI_INVOKE<ProfileSummary_Serialize[]>("get_profile_summaries"),
+	createProfile: (request: ProfileCreateRequest) => __TAURI_INVOKE<void>("create_profile", { request }),
 	selectDirectory: () => typedError<string | null, ErrorResponse>(__TAURI_INVOKE("select_directory")),
-	spectaTest: () => __TAURI_INVOKE<string>("specta_test"),
 };
 
 /* Types */
@@ -26,9 +26,24 @@ export type ErrorResponse = {
 
 export type Profile = Profile_Serialize | Profile_Deserialize;
 
-export type ProfileSummary = {
+export type ProfileCreateRequest = {
+	name: string,
+	source_dir: string,
+	backup_option: BackupOption,
+};
+
+export type ProfileSummary = ProfileSummary_Serialize | ProfileSummary_Deserialize;
+
+export type ProfileSummary_Deserialize = {
 	id: string,
 	name: string,
+	created_at: string,
+};
+
+export type ProfileSummary_Serialize = {
+	id: string,
+	name: string,
+	created_at: string,
 };
 
 export type Profile_Deserialize = {
