@@ -1,16 +1,18 @@
-type PromiseHandler = {
-  resolve: (value: string | PromiseLike<string>) => void;
+type PromiseHandler<T> = {
+  resolve: (value: T | PromiseLike<T>) => void;
   reject: () => void;
 };
+
+export type ButtonIdType = 'OK' | 'Cancel';
 
 export class ConfirmDialogProvider {
   public isOpened = $state(false);
   public title = $state('Dialog');
   public description = $state('Dialog description');
-  dialogClosedPromiseHandler: PromiseHandler | null = $state(null);
+  dialogClosedPromiseHandler: PromiseHandler<ButtonIdType> | null = $state(null);
 
-  public async openConfirmDialog(title: string, description: string): Promise<string> {
-    const prom: Promise<string> = new Promise((resolve, reject) => {
+  public async openConfirmDialog(title: string, description: string): Promise<ButtonIdType> {
+    const prom: Promise<ButtonIdType> = new Promise((resolve, reject) => {
       this.dialogClosedPromiseHandler?.reject();
       this.dialogClosedPromiseHandler = { resolve, reject };
     });
@@ -23,7 +25,7 @@ export class ConfirmDialogProvider {
   }
 
   // onAnswer handler
-  public onAnswer(button: string) {
+  public onAnswer(button: ButtonIdType) {
     this.dialogClosedPromiseHandler?.resolve(button);
     this.dialogClosedPromiseHandler = null;
   }

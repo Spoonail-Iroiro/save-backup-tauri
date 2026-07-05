@@ -2,7 +2,7 @@
   import DialogBase, { type PropType as BasePropType } from './DialogBase.svelte';
   let { title, open = $bindable(), children }: PropType = $props();
 
-  type PropType = Omit<BasePropType, 'buttons' | 'onAnswer'>;
+  type PropType = Omit<BasePropType<'Close'>, 'buttons' | 'onAnswer'>;
 
   let buttons = $state([
     {

@@ -56,8 +56,6 @@
     } finally {
       processing = false;
     }
-
-    // TODO: Proceed
   }
 </script>
 

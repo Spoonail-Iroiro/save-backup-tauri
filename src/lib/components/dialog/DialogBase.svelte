@@ -1,13 +1,14 @@
 <script module>
-  export type ButtonSpec = {
-    id: string;
+  export type ButtonSpec<T> = {
+    id: T;
     display?: string;
     className?: string;
+    isDefault?: boolean;
   };
-  export type PropType = {
+  export type PropType<T> = {
     title: string;
-    buttons: ButtonSpec[];
-    onAnswer: (buttonId: string) => void;
+    buttons: ButtonSpec<T>[];
+    onAnswer: (buttonId: T) => void;
     // bindable
     open: boolean;
     // snippet
@@ -15,21 +16,58 @@
   };
 </script>
 
-<script lang="ts">
+<script lang="ts" generics="T extends string">
   import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
   import type { Snippet } from 'svelte';
 
-  let { title, buttons, onAnswer, open = $bindable(), children }: PropType = $props();
+  let { title, buttons, onAnswer, open = $bindable(), children }: PropType<T> = $props();
+
+  let defaultAnswer = $derived.by(() => {
+    const d = buttons.find((v) => v.isDefault === true);
+    return d ?? buttons[0];
+  });
+
+  // To call onAnswer only once, and only after dialog opened and then closed, it can hold null, means no answer to respond exists
+  let answer: T | null = $state(null);
+
+  $effect(() => {
+    return open ? onOpenLocal() : onCloseLocal();
+  });
+
+  function initAnswer() {
+    answer = defaultAnswer.id;
+  }
+
+  function emptyAnswer() {
+    answer = null;
+  }
+
+  function onOpenLocal() {
+    initAnswer();
+  }
+
+  function onButtonsClicked(bt: T) {
+    answer = bt;
+  }
+
+  function onCloseLocal() {
+    if (answer != null) {
+      onAnswer(answer);
+    }
+    emptyAnswer();
+  }
 
   const className =
     'transition transition-discrete opacity-0 starting:data-[state=open]:opacity-0 data-[state=open]:opacity-100';
-
-  function isCloseButton(button: ButtonSpec) {
-    return button.id.toLowerCase() === 'close';
-  }
 </script>
 
-<Dialog {open} onOpenChange={(e) => (open = e.open)} closeOnInteractOutside={false}>
+<Dialog
+  {open}
+  onOpenChange={(e) => {
+    open = e.open;
+  }}
+  closeOnInteractOutside={false}
+>
   <Portal>
     <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/60" />
     <Dialog.Positioner class="fixed inset-0 z-50 flex justify-center items-center">
@@ -42,22 +80,15 @@
         </div>
         <footer class="flex flex-row justify-end gap-2">
           {#each buttons as button, i (i)}
-            {#if isCloseButton(button)}
-              <Dialog.CloseTrigger
-                class={['btn', button.className ?? 'preset-outlined-surface-500']}
-                >{button.display ?? button.id}</Dialog.CloseTrigger
-              >
-            {:else}
-              <button
-                onclick={(e) => {
-                  e.preventDefault();
-                  open = false;
-                  onAnswer(button.id);
-                }}
-                class={['btn', button.className ?? 'preset-outlined-surface-500']}
-                >{button.display ?? button.id}</button
-              >
-            {/if}
+            <button
+              onclick={(e) => {
+                e.preventDefault();
+                onButtonsClicked(button.id);
+                open = false;
+              }}
+              class={['btn', button.className ?? 'preset-outlined-surface-500']}
+              >{button.display ?? button.id}</button
+            >
           {/each}
         </footer>
       </Dialog.Content>

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { ConfirmDialogProvider } from './ConfirmDialogProvider.svelte';
-  import DialogBase from './DialogBase.svelte';
+  import type { ButtonIdType, ConfirmDialogProvider } from './ConfirmDialogProvider.svelte';
+  import DialogBase, { type ButtonSpec } from './DialogBase.svelte';
   let { provider }: PropType = $props();
 
   type PropType = {
@@ -8,15 +8,16 @@
   };
 
   const className = 'preset-filled-primary-500';
-  let buttons = $state([
+  let buttons: ButtonSpec<ButtonIdType>[] = [
     {
       id: 'OK',
       className
     },
     {
-      id: 'Cancel'
+      id: 'Cancel',
+      isDefault: true
     }
-  ]);
+  ];
 </script>
 
 <DialogBase
