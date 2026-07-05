@@ -12,6 +12,7 @@ use crate::{
         profile::Profile,
         profile_dto::{ProfileCreateRequest, ProfileSummary},
         profile_service::ProfileService,
+        required_action::RequiredAction,
         SharedProfileService,
     },
     dev::mock_profiles,
@@ -54,14 +55,11 @@ async fn get_profile(app: tauri::AppHandle, id: Uuid) -> Option<Profile> {
 
 #[tauri::command]
 #[specta::specta]
-async fn check_create_request(app: tauri::AppHandle, request: ProfileCreateRequest) {
-    with_service_profile_mut(&app, |service| {
-        let mut new_profile: Profile = request.into();
-
-        while let Err(failed) = service.add(new_profile) {
-            new_profile = Profile::new_with_new_id(failed.0);
-        }
-    })
+async fn check_create_request(
+    app: tauri::AppHandle,
+    request: ProfileCreateRequest,
+) -> RequiredAction {
+    with_service_profile_mut(&app, |service| service.check_create_request(request))
 }
 
 #[tauri::command]
@@ -89,6 +87,7 @@ pub fn run() {
         get_profile_summaries,
         create_profile,
         select_directory,
+        check_create_request
     ]);
 
     #[cfg(debug_assertions)]

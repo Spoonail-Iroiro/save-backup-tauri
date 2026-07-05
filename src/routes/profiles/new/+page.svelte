@@ -3,15 +3,21 @@
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
+  import ConfirmDialogP from '$lib/components/dialog/ConfirmDialogP.svelte';
+  import { ConfirmDialogProvider } from '$lib/components/dialog/ConfirmDialogProvider.svelte';
   import MessageDialog from '$lib/components/dialog/MessageDialog.svelte';
   import DirectorySelector from '$lib/components/DirectorySelector.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
-  import type { ErrorResponse } from '$lib/types/bindings';
+  import { commands, type ErrorResponse } from '$lib/types/bindings';
 
   let name = $state('');
   let source = $state('');
   let destination = $state('');
   let restore = $state('');
+
+  let processing = $state(false);
+
+  let confirmDialogProvider = $state(new ConfirmDialogProvider());
 
   let isDialogOpen = $state(false);
   let dialogMessage = $state('');
@@ -23,6 +29,35 @@
 
   function onError(err: ErrorResponse) {
     openMessageDialog(err.message);
+  }
+
+  async function onCreate() {
+    processing = true;
+    try {
+      const checkResponse = await commands.checkCreateRequest({
+        name,
+        source_dir: source,
+        backup_option: { method: 'All' }
+      });
+
+      if (checkResponse.kind === 'ShowError') {
+        openMessageDialog(checkResponse.message);
+        return;
+      }
+
+      if (checkResponse.kind === 'NeedConfirm') {
+        const ans = await confirmDialogProvider.openConfirmDialog('Confirm', checkResponse.message);
+        if (ans === 'Cancel') {
+          return;
+        }
+      }
+
+      console.log('Doing!');
+    } finally {
+      processing = false;
+    }
+
+    // TODO: Proceed
   }
 </script>
 
@@ -43,10 +78,11 @@
     <DirectorySelector id="restore" label="Restore" bind:value={restore} {onError} />
     <hr class="hr" />
     <div class="flex flex-row justify-end hgap-common">
-      <CommonButton>OK</CommonButton>
+      <CommonButton onclick={onCreate} disabled={processing}>OK</CommonButton>
       <!-- <CommonButton>Cancel</CommonButton> -->
     </div>
     <MessageDialog bind:open={isDialogOpen} title="Error">{dialogMessage}</MessageDialog>
+    <ConfirmDialogP provider={confirmDialogProvider} />
   </main>
 </AppShell>
 

@@ -42,18 +42,26 @@ impl ProfileService {
     }
 
     pub fn check_create_request(&self, request: ProfileCreateRequest) -> RequiredAction {
+        println!("{:?}", request);
         if request.name.is_empty() {
-            return RequiredAction::ShowError {
-                message: "Name shouldn't be empty".to_string(),
-            };
+            return RequiredAction::ShowError("Name shouldn't be empty.".to_string());
         }
 
-        if request.source_dir.is_dir() {
-            return RequiredAction::ShowError {
-                message: "Source directory doesn't exist, or not a directory".to_string(),
-            };
+        if !request.source_dir.has_root() {
+            return RequiredAction::ShowError(
+                "Source directory is not an absolute path.".to_string(),
+            );
         }
 
+        if !request.source_dir.is_dir() {
+            return RequiredAction::NeedConfirm(
+                "Source directory doesn't exist, or not a directory. Proceed anyway?".to_string(),
+            );
+        }
+
+        // TODO: other directory validation
+
+        // RequiredAction::NeedConfirm("Confirm test".to_string())
         RequiredAction::Ok
     }
 }

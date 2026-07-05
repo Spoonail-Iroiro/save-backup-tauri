@@ -14,10 +14,11 @@ export const commands = {
 	getProfileSummaries: () => __TAURI_INVOKE<ProfileSummary_Serialize[]>("get_profile_summaries"),
 	createProfile: (request: ProfileCreateRequest) => __TAURI_INVOKE<void>("create_profile", { request }),
 	selectDirectory: () => typedError<string | null, ErrorResponse>(__TAURI_INVOKE("select_directory")),
+	checkCreateRequest: (request: ProfileCreateRequest) => __TAURI_INVOKE<RequiredAction>("check_create_request", { request }),
 };
 
 /* Types */
-export type BackupOption = "All";
+export type BackupOption = { method: "All" } | { method: "Pattern"; includes: string[]; excludes: string[] };
 
 export type ErrorResponse = {
 	kind: string,
@@ -61,6 +62,8 @@ export type Profile_Serialize = {
 	created_at: string,
 	backup_option: BackupOption,
 };
+
+export type RequiredAction = { kind: "Ok" } | { kind: "NeedConfirm"; message: string } | { kind: "ShowError"; message: string };
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {
