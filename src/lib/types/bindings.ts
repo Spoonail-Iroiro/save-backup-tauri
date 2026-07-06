@@ -12,7 +12,8 @@ export const commands = {
 	backup_option: BackupOption,
 } | null>("get_profile", { id }),
 	getProfileSummaries: () => __TAURI_INVOKE<ProfileSummary_Serialize[]>("get_profile_summaries"),
-	createProfile: (request: ProfileCreateRequest) => __TAURI_INVOKE<void>("create_profile", { request }),
+	createProfile: (request: ProfileCreateRequest) => typedError<string, ErrorResponse>(__TAURI_INVOKE("create_profile", { request })),
+	updateProfile: (id: string, request: ProfileCreateRequest) => typedError<null, ErrorResponse>(__TAURI_INVOKE("update_profile", { id, request })),
 	selectDirectory: () => typedError<string | null, ErrorResponse>(__TAURI_INVOKE("select_directory")),
 	checkCreateRequest: (request: ProfileCreateRequest) => __TAURI_INVOKE<RequiredAction>("check_create_request", { request }),
 };

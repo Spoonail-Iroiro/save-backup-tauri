@@ -3,7 +3,7 @@
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
-  import type { ProfileSummary } from '$lib/types/profile';
+  import type { ProfileSummary } from '$lib/types/bindings';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -25,7 +25,7 @@
   // TODO: create an EDIT page reusing NEW page
   function goToEdit() {
     if (selected == null) return;
-    goto(resolve(`/profiles/${selected.id}/backups`));
+    goto(resolve(`/profiles/${selected.id}/edit`));
   }
 </script>
 

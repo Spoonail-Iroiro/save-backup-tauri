@@ -7,9 +7,12 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use uuid::Uuid;
 
-use crate::{app::json_i64_compat, core::backup_option::BackupOption};
+use crate::{
+    app::{json_i64_compat, profile_dto::ProfileCreateRequest},
+    core::backup_option::BackupOption,
+};
 
-#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 pub struct Profile {
     pub id: Uuid,
     pub name: String,
@@ -43,6 +46,12 @@ impl Profile {
             id: Uuid::new_v4(),
             ..orig
         }
+    }
+
+    pub fn update(&mut self, request: ProfileCreateRequest) {
+        self.name = request.name;
+        self.source_dir = request.source_dir;
+        self.backup_option = request.backup_option;
     }
 }
 

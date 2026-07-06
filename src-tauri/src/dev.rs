@@ -25,16 +25,13 @@ struct WithSample {
 
 #[cfg(test)]
 mod tests {
-    use std::{path::PathBuf, sync::Mutex};
+    use std::path::PathBuf;
 
     // use super::*;
     use uuid::Uuid;
 
     use crate::{
-        app::{
-            error_response::ErrorResponse, file::FileError, profile::Profile,
-            profile_service::ProfileService,
-        },
+        app::{error_response::ErrorResponse, file::FileError, profile::Profile},
         dev::WithSample,
     };
 
@@ -59,21 +56,6 @@ mod tests {
         println!("{json_str}");
         let desered: WithSample = serde_json::from_str(&json_str).unwrap();
         println!("{desered:?}");
-    }
-
-    #[test]
-    fn test_profile_service() {
-        let mut service = Mutex::new(ProfileService::new());
-        let mut profile = Profile::new("New", PathBuf::from("C:\\somepath"));
-        {
-            let service = service.get_mut().unwrap();
-
-            while let Err(failed) = service.add(profile) {
-                profile = Profile::new_with_new_id(failed.0);
-            }
-
-            println!("{}", service.profiles.len());
-        }
     }
 
     #[test]

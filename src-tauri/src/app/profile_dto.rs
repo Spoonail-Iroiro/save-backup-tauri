@@ -43,7 +43,6 @@ impl From<ProfileCreateRequest> for Profile {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 pub struct ProfileUpdateRequest {
-    pub id: Uuid,
     pub name: String,
     pub source_dir: PathBuf,
 }

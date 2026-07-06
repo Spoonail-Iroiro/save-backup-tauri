@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-#[derive(Debug, Serialize, Deserialize, Clone, Type)]
+#[derive(Debug, PartialEq, Serialize, Deserialize, Clone, Type)]
 #[serde(tag = "method")]
 pub enum BackupOption {
     All,

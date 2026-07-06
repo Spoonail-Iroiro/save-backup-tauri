@@ -37,7 +37,11 @@
         }
       }
 
-      await commands.createProfile(req);
+      const result = await commands.createProfile(req);
+      if (result.status === 'error') {
+        openMessageDialog(result.error.message);
+        return;
+      }
 
       goto(resolve('/'));
     } finally {
@@ -47,7 +51,7 @@
 </script>
 
 <AppShell>
-  <ProfileForm onSubmit={onCreate} blockSubmit={processing} />
+  <ProfileForm title="New Profile" onSubmit={onCreate} blockSubmit={processing} />
   <MessageDialog bind:open={isDialogOpen} title="Error">{dialogMessage}</MessageDialog>
   <ConfirmDialogP provider={confirmDialogProvider} />
 </AppShell>

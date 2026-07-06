@@ -6,12 +6,14 @@
   import DirectorySelector from '$lib/components/DirectorySelector.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
   import { type ErrorResponse, type ProfileCreateRequest } from '$lib/types/bindings';
+  import { onMount } from 'svelte';
 
-  let { onSubmit, blockSubmit = false }: PropType = $props();
+  let { title, onSubmit, loadData = null, blockSubmit = false }: PropType = $props();
 
   type PropType = {
+    title: string;
     onSubmit: (request: ProfileCreateRequest) => void;
-
+    loadData?: ProfileCreateRequest | null;
     // Control
     blockSubmit?: boolean;
   };
@@ -23,6 +25,13 @@
 
   let isDialogOpen = $state(false);
   let dialogMessage = $state('');
+
+  onMount(() => {
+    if (loadData != null) {
+      name = loadData.name;
+      source = loadData.source_dir;
+    }
+  });
 
   function openMessageDialog(message: string) {
     dialogMessage = message;
@@ -49,7 +58,7 @@
       >Cancel (discard changes)</button
     >
   </div>
-  <PaneTitle>New Profile</PaneTitle>
+  <PaneTitle>{title}</PaneTitle>
   <div>
     <label for="name">Name</label>
     <input type="text" name="name" id="name" autocomplete="off" bind:value={name} class="input" />

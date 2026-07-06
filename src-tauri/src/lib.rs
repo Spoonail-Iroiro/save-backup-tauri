@@ -11,7 +11,7 @@ use crate::{
         file::select_directory_utf8,
         profile::Profile,
         profile_dto::{ProfileCreateRequest, ProfileSummary},
-        profile_service::ProfileService,
+        profile_service::{ProfileService, ProfileServiceError},
         required_action::RequiredAction,
         SharedProfileService,
     },
@@ -64,13 +64,22 @@ async fn check_create_request(
 
 #[tauri::command]
 #[specta::specta]
-async fn create_profile(app: tauri::AppHandle, request: ProfileCreateRequest) {
-    with_service_profile_mut(&app, |service| {
-        let mut new_profile: Profile = request.into();
+async fn create_profile(
+    app: tauri::AppHandle,
+    request: ProfileCreateRequest,
+) -> Result<Uuid, ErrorResponse> {
+    with_service_profile_mut(&app, |service| service.create(request).map_err(Into::into))
+}
 
-        while let Err(failed) = service.add(new_profile) {
-            new_profile = Profile::new_with_new_id(failed.0);
-        }
+#[tauri::command]
+#[specta::specta]
+async fn update_profile(
+    app: tauri::AppHandle,
+    id: Uuid,
+    request: ProfileCreateRequest,
+) -> Result<(), ErrorResponse> {
+    with_service_profile_mut(&app, |service| {
+        service.update(id, request).map_err(Into::into)
     })
 }
 
@@ -86,6 +95,7 @@ pub fn run() {
         get_profile,
         get_profile_summaries,
         create_profile,
+        update_profile,
         select_directory,
         check_create_request
     ]);
@@ -103,7 +113,7 @@ pub fn run() {
             let mut service = state.lock().expect("initial app retrieving never fail");
 
             mock_profiles(3).into_iter().for_each(|p| {
-                service.add(p).unwrap();
+                service.add(&p).unwrap();
             });
 
             Ok(())
