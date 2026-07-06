@@ -1,0 +1,69 @@
+<script lang="ts">
+  import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
+  import CommonButton from '$lib/components/CommonButton.svelte';
+  import MessageDialog from '$lib/components/dialog/MessageDialog.svelte';
+  import DirectorySelector from '$lib/components/DirectorySelector.svelte';
+  import PaneTitle from '$lib/components/PaneTitle.svelte';
+  import { type ErrorResponse, type ProfileCreateRequest } from '$lib/types/bindings';
+
+  let { onSubmit, blockSubmit = false }: PropType = $props();
+
+  type PropType = {
+    onSubmit: (request: ProfileCreateRequest) => void;
+
+    // Control
+    blockSubmit?: boolean;
+  };
+
+  let name = $state('');
+  let source = $state('');
+  let destination = $state('');
+  let restore = $state('');
+
+  let isDialogOpen = $state(false);
+  let dialogMessage = $state('');
+
+  function openMessageDialog(message: string) {
+    dialogMessage = message;
+    isDialogOpen = true;
+  }
+
+  function onError(err: ErrorResponse) {
+    openMessageDialog(err.message);
+  }
+
+  function onSubmitLocal() {
+    const req: ProfileCreateRequest = {
+      name,
+      source_dir: source,
+      backup_option: { method: 'All' }
+    };
+    onSubmit(req);
+  }
+</script>
+
+<main class="bg-layer1 w-1/2 h-dvh p-main-container flex flex-col vgap-contents">
+  <div class="flex flex-row">
+    <button class="btn btn-sm preset-outlined-error-500" onclick={() => goto(resolve('/'))}
+      >Cancel (discard changes)</button
+    >
+  </div>
+  <PaneTitle>New Profile</PaneTitle>
+  <div>
+    <label for="name">Name</label>
+    <input type="text" name="name" id="name" autocomplete="off" bind:value={name} class="input" />
+  </div>
+  <DirectorySelector id="source" label="Source" bind:value={source} {onError} />
+  <DirectorySelector id="destination" label="Destination" bind:value={destination} {onError} />
+  <DirectorySelector id="restore" label="Restore" bind:value={restore} {onError} />
+  <hr class="hr" />
+  <div class="flex flex-row justify-end hgap-common">
+    <CommonButton onclick={onSubmitLocal} disabled={blockSubmit}>OK</CommonButton>
+    <!-- <CommonButton>Cancel</CommonButton> -->
+  </div>
+  <MessageDialog bind:open={isDialogOpen} title="Error">{dialogMessage}</MessageDialog>
+</main>
+
+<style>
+</style>
