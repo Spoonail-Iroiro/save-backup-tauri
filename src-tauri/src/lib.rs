@@ -11,7 +11,7 @@ use crate::{
         file::select_directory_utf8,
         profile::Profile,
         profile_dto::{ProfileCreateRequest, ProfileSummary},
-        profile_service::{ProfileService, ProfileServiceError},
+        profile_service::ProfileService,
         required_action::RequiredAction,
         SharedProfileService,
     },
