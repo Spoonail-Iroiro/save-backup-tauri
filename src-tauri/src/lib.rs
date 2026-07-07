@@ -13,6 +13,7 @@ use crate::{
             dto::{ProfileCreateRequest, ProfileSummary},
             model::Profile,
             service::ProfileService,
+            store::memory_profile_store::MemoryProfileStore,
         },
         required_action::RequiredAction,
         SharedProfileService,
@@ -130,7 +131,17 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .manage(Mutex::new(ProfileService::new()))
+        .manage({
+            if cfg!(debug_assertions) {
+                // Debug persistence
+                let store = MemoryProfileStore::new();
+                Mutex::new(ProfileService::new(store))
+            } else {
+                // Production persistence
+                let store = MemoryProfileStore::new();
+                Mutex::new(ProfileService::new(store))
+            }
+        })
         .setup(|app| {
             let state = app.state::<SharedProfileService>();
             let mut service = state.lock().expect("initial app retrieving never fail");

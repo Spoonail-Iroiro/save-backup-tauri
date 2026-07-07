@@ -5,13 +5,17 @@ use uuid::Uuid;
 use super::model::Profile;
 use crate::app::{
     error_response::ErrorResponsible,
-    profile::dto::{ProfileCreateRequest, ProfileSummary},
+    profile::{
+        dto::{ProfileCreateRequest, ProfileSummary},
+        store::{ProfileStore, StoreError},
+    },
     required_action::RequiredAction,
 };
 use thiserror::Error;
 
 pub struct ProfileService {
     pub profiles: HashMap<Uuid, Profile>,
+    store: Box<dyn ProfileStore>,
 }
 
 // #[derive(Error, Debug)]
@@ -29,9 +33,10 @@ pub enum ProfileServiceError {
 impl ErrorResponsible for ProfileServiceError {}
 
 impl ProfileService {
-    pub fn new() -> Self {
+    pub fn new(store: impl 'static + ProfileStore) -> Self {
         Self {
             profiles: HashMap::new(),
+            store: Box::new(store),
         }
     }
 
@@ -102,6 +107,30 @@ impl ProfileService {
         RequiredAction::Ok
     }
 
+    fn profiles_to_store(&self) -> Vec<Profile> {
+        let mut rtn: Vec<_> = self.profiles.values().cloned().collect();
+
+        rtn.sort_by_key(|p| p.id);
+
+        rtn
+    }
+
+    pub fn save(&mut self) -> Result<(), StoreError> {
+        self.store.save(&self.profiles_to_store())
+    }
+
+    pub fn load(&mut self) -> Result<(), StoreError> {
+        let profiles = self.store.load()?;
+
+        self.profiles.clear();
+
+        for v in profiles {
+            self.profiles.insert(v.id, v);
+        }
+
+        Ok(())
+    }
+
     pub fn check_create_request(&self, request: ProfileCreateRequest) -> RequiredAction {
         println!("{:?}", request);
         if request.name.is_empty() {
@@ -138,9 +167,15 @@ impl ProfileService {
 
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
+    use std::{
+        path::PathBuf,
+        sync::{Arc, Mutex},
+    };
 
-    use crate::core::{backup_method::BackupMethod, name_method::NameMethod};
+    use crate::{
+        app::profile::store::memory_profile_store::MemoryProfileStore,
+        core::{backup_method::BackupMethod, name_method::NameMethod},
+    };
 
     use super::*;
 
@@ -155,6 +190,20 @@ mod tests {
             NameMethod::WithDate,
             BackupMethod::All,
         )
+    }
+
+    fn fixed_uuid_profile(id: Uuid, name: &str, path_id: &str) -> Profile {
+        let mut profile = Profile::new(
+            name,
+            PathBuf::from(format!("C:\\{path_id}\\src")),
+            PathBuf::from(format!("C:\\{path_id}\\dst")),
+            PathBuf::from(format!("C:\\{path_id}\\restore")),
+            NameMethod::WithDate,
+            BackupMethod::All,
+        );
+        profile.id = id;
+
+        profile
     }
 
     fn simple_profile_create_request_factory(
@@ -175,7 +224,7 @@ mod tests {
 
     #[test]
     fn test_add() {
-        let mut service = ProfileService::new();
+        let mut service = ProfileService::new(MemoryProfileStore::new());
         let profile = simple_profile_factory("New", "test_add");
 
         service.add(&profile).unwrap();
@@ -184,7 +233,7 @@ mod tests {
     // Sample to ensure add never fails
     #[test]
     fn test_add_retry_pattern() {
-        let mut service = ProfileService::new();
+        let mut service = ProfileService::new(MemoryProfileStore::new());
         let mut profile = simple_profile_factory("New", "add_retry");
 
         let result = loop {
@@ -204,7 +253,7 @@ mod tests {
 
     #[test]
     fn test_update() {
-        let mut service = ProfileService::new();
+        let mut service = ProfileService::new(MemoryProfileStore::new());
         let req = simple_profile_create_request_factory(
             "Foo",
             "foo",
@@ -247,5 +296,77 @@ mod tests {
                 }
             }
         )
+    }
+
+    pub struct MockProfileStore {
+        stored: Arc<Mutex<Vec<Profile>>>,
+    }
+
+    impl MockProfileStore {
+        pub fn new() -> Self {
+            Self {
+                stored: Arc::new(Mutex::new(vec![])),
+            }
+        }
+    }
+
+    impl ProfileStore for MockProfileStore {
+        fn save(&mut self, profiles: &[Profile]) -> Result<(), super::StoreError> {
+            let mut stored = self.stored.lock().unwrap();
+            stored.truncate(0);
+            stored.append(&mut profiles.to_vec());
+
+            Ok(())
+        }
+
+        fn load(&self) -> Result<Vec<Profile>, super::StoreError> {
+            let stored = self.stored.lock().unwrap();
+            Ok(stored.clone())
+        }
+
+        fn backup(&self) -> Result<(), super::StoreError> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn test_save() {
+        let store = MockProfileStore::new();
+        let stored = store.stored.clone();
+        let mut service = ProfileService::new(store);
+
+        service
+            .add(&fixed_uuid_profile(Uuid::from_u128(2), "New2", "new2"))
+            .unwrap();
+        service
+            .add(&fixed_uuid_profile(Uuid::from_u128(1), "New1", "new1"))
+            .unwrap();
+
+        service.save().unwrap();
+
+        {
+            let stored = stored.lock().unwrap();
+            let ids: Vec<_> = stored.iter().map(|p| p.id).collect();
+            assert_eq!(ids, vec![Uuid::from_u128(1), Uuid::from_u128(2)]);
+        }
+    }
+
+    #[test]
+    fn test_load() {
+        let store = MockProfileStore::new();
+        let stored = store.stored.clone();
+        let mut service = ProfileService::new(store);
+
+        {
+            let mut stored = stored.lock().unwrap();
+            stored.push(fixed_uuid_profile(Uuid::from_u128(1), "New1", "new1"));
+            stored.push(fixed_uuid_profile(Uuid::from_u128(2), "New2", "new2"));
+        }
+
+        service.load().unwrap();
+
+        // Data from the store exists
+        assert!(service.get(Uuid::from_u128(1)).is_some());
+        assert!(service.get(Uuid::from_u128(2)).is_some());
     }
 }

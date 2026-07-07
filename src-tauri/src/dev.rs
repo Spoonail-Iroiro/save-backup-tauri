@@ -30,16 +30,102 @@ pub fn mock_profiles(n: usize) -> Vec<Profile> {
 
 #[cfg(test)]
 mod tests {
+    use std::{ffi::OsStr, fs, io, path::Path};
+
     use super::*;
 
     use uuid::Uuid;
+    use walkdir::WalkDir;
 
-    use crate::app::{error_response::ErrorResponse, file::FileError};
+    use crate::app::{
+        error_response::ErrorResponse, file::FileError,
+        profile::service::ProfileServiceError::CommonError,
+    };
 
     use serde::{Deserialize, Serialize};
     use specta::Type;
 
     use crate::app::json_i64_compat;
+
+    fn bak_path(source_name: &OsStr, dst_dir: &Path, index: usize) -> PathBuf {
+        let mut filename = source_name.to_os_string();
+        filename.push(format!(".{index}"));
+
+        dst_dir.join(filename)
+    }
+
+    #[derive(Debug)]
+    enum LFileError {
+        CommonError(String),
+    }
+    impl LFileError {
+        pub fn cant_file_name(path: &Path) -> Self {
+            Self::CommonError(format!("Couldn't retrieve file name: {}", path.display()))
+        }
+    }
+
+    impl From<io::Error> for LFileError {
+        fn from(value: io::Error) -> Self {
+            Self::CommonError(format!("Failed to file manipulation: {}", value))
+        }
+    }
+
+    trait PathExt {
+        fn filename_or_err(&self) -> Result<&OsStr, LFileError>;
+    }
+
+    impl PathExt for Path {
+        fn filename_or_err(&self) -> Result<&OsStr, LFileError> {
+            self.file_name().ok_or(LFileError::cant_file_name(self))
+        }
+    }
+
+    // Rename dst_dir/base_name.1 ~ base.name.max to backward, as long as dst is empty (for example, .3 will be renamed to .4 if .4 doesn't exist)
+    fn rename_forward(base_name: &Path, dst_dir: &Path, max: usize) -> Result<(), LFileError> {
+        // Try to rename forward
+        for i in (1..=max).rev() {
+            if i == max {
+                continue;
+            } else {
+                let dst = bak_path(base_name.filename_or_err()?, dst_dir, i + 1);
+                let src = bak_path(base_name.filename_or_err()?, dst_dir, i);
+                if !dst.exists() && src.exists() {
+                    fs::rename(src, dst)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn take_bak_safe(source: &Path, dst_dir: &Path, max: usize) -> Result<(), LFileError> {
+        // Try to rename backward, to recover from pervious rename failure
+        rename_forward(source, dst_dir, max)?;
+        let destination = bak_path(source.filename_or_err()?, dst_dir, 1);
+        if destination.exists() {
+            let oldest = bak_path(source.filename_or_err()?, dst_dir, max);
+            fs::remove_file(oldest)?;
+            rename_forward(source, dst_dir, max)?;
+        }
+
+        fs::copy(source, destination)?;
+        Ok(())
+    }
+
+    #[test]
+    fn test_dev() {
+        let test_root = PathBuf::from(r"C:\Users\spoon\Dev\Tauri\test_dir");
+        println!("{:?}", test_root);
+        println!("{:?}", test_root.parent());
+
+        let test_temp_foo = test_root.join("test_temp").join("foo.txt");
+        let test_temp_bak_dir = test_root.join("test_temp").join("bak");
+        take_bak_safe(&test_temp_foo, &test_temp_bak_dir, 5).unwrap();
+
+        // for entry in WalkDir::new(test_root) {
+        //     let entry = entry.unwrap();
+        //     println!("{}", entry.path().display());
+        // }
+    }
 
     #[derive(Debug, Clone, Deserialize, Serialize, Type)]
     struct WithSample {
@@ -55,9 +141,6 @@ mod tests {
         println!("{}", converted);
         println!("{}", serde_json::to_string(&converted).unwrap());
     }
-
-    #[test]
-    fn test_dev() {}
 
     #[test]
     fn test_serde_serde_with() {
