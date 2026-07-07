@@ -1,39 +1,53 @@
 use std::path::PathBuf;
 
-use serde::{Deserialize, Serialize};
-use specta::Type;
+use crate::{
+    app::profile::model::Profile,
+    core::{backup_method::BackupMethod, name_method::NameMethod},
+};
 
-use crate::app::{json_i64_compat, profile::Profile};
+fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
+    Profile::new(
+        name,
+        PathBuf::from(format!("C:\\{path_id}\\src")),
+        PathBuf::from(format!("C:\\{path_id}\\dst")),
+        PathBuf::from(format!("C:\\{path_id}\\restore")),
+        NameMethod::WithDate,
+        BackupMethod::All,
+    )
+}
 
 pub fn mock_profiles(n: usize) -> Vec<Profile> {
     let mut rtn = Vec::new();
-
-    rtn.push(Profile::new("New1", PathBuf::from("C:\\test1")));
-    rtn.push(Profile::new("New2", PathBuf::from("C:\\test1")));
-    rtn.push(Profile::new("New3", PathBuf::from("C:\\test1")));
+    for i in 0..n {
+        rtn.push(simple_profile_factory(
+            &format!("New{i}"),
+            &format!("new{i}"),
+        ));
+    }
 
     rtn
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize, Type)]
-struct WithSample {
-    name: String,
-    #[specta(type = String)]
-    #[serde(with = "json_i64_compat")]
-    created_at: i64,
-}
-
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
+    use super::*;
 
-    // use super::*;
     use uuid::Uuid;
 
-    use crate::{
-        app::{error_response::ErrorResponse, file::FileError, profile::Profile},
-        dev::WithSample,
-    };
+    use crate::app::{error_response::ErrorResponse, file::FileError};
+
+    use serde::{Deserialize, Serialize};
+    use specta::Type;
+
+    use crate::app::json_i64_compat;
+
+    #[derive(Debug, Clone, Deserialize, Serialize, Type)]
+    struct WithSample {
+        name: String,
+        #[specta(type = String)]
+        #[serde(with = "json_i64_compat")]
+        created_at: i64,
+    }
 
     #[test]
     fn test_into_error_response() {
@@ -60,8 +74,7 @@ mod tests {
 
     #[test]
     fn test_serialize() {
-        let dummy_path = PathBuf::from("C:\\path\\to\\dummy\\dir");
-        let profile = Profile::new("New profile", dummy_path);
+        let profile = simple_profile_factory("New", "new");
 
         println!("{}", serde_json::to_string(&profile).unwrap());
     }

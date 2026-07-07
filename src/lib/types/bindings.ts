@@ -8,10 +8,22 @@ export const commands = {
 	id: string,
 	name: string,
 	source_dir: string,
+	destination_dir: string,
+	restore_dir: string,
 	created_at: string,
-	backup_option: BackupOption,
+	last_used_at: string,
+	name_method: NameMethod,
+	backup_method: BackupMethod,
 } | null>("get_profile", { id }),
 	getProfileSummaries: () => __TAURI_INVOKE<ProfileSummary_Serialize[]>("get_profile_summaries"),
+	getProfileAsUpdateRequest: (id: string) => __TAURI_INVOKE<{
+	name: string,
+	source_dir: string,
+	destination_dir: string,
+	restore_dir: string,
+	name_method: NameMethod,
+	backup_method: BackupMethod,
+} | null>("get_profile_as_update_request", { id }),
 	createProfile: (request: ProfileCreateRequest) => typedError<string, ErrorResponse>(__TAURI_INVOKE("create_profile", { request })),
 	updateProfile: (id: string, request: ProfileCreateRequest) => typedError<null, ErrorResponse>(__TAURI_INVOKE("update_profile", { id, request })),
 	selectDirectory: () => typedError<string | null, ErrorResponse>(__TAURI_INVOKE("select_directory")),
@@ -19,19 +31,24 @@ export const commands = {
 };
 
 /* Types */
-export type BackupOption = { method: "All" } | { method: "Pattern"; includes: string[]; excludes: string[] };
+export type BackupMethod = { method: "All" } | { method: "Pattern"; includes: string[]; excludes: string[] };
 
 export type ErrorResponse = {
 	kind: string,
 	message: string,
 };
 
+export type NameMethod = "Legacy" | "WithDate";
+
 export type Profile = Profile_Serialize | Profile_Deserialize;
 
 export type ProfileCreateRequest = {
 	name: string,
 	source_dir: string,
-	backup_option: BackupOption,
+	destination_dir: string,
+	restore_dir: string,
+	name_method: NameMethod,
+	backup_method: BackupMethod,
 };
 
 export type ProfileSummary = ProfileSummary_Serialize | ProfileSummary_Deserialize;
@@ -40,28 +57,38 @@ export type ProfileSummary_Deserialize = {
 	id: string,
 	name: string,
 	created_at: string,
+	last_used_at: string,
 };
 
 export type ProfileSummary_Serialize = {
 	id: string,
 	name: string,
 	created_at: string,
+	last_used_at: string,
 };
 
 export type Profile_Deserialize = {
 	id: string,
 	name: string,
 	source_dir: string,
+	destination_dir: string,
+	restore_dir: string,
 	created_at: string,
-	backup_option: BackupOption,
+	last_used_at: string,
+	name_method: NameMethod,
+	backup_method: BackupMethod,
 };
 
 export type Profile_Serialize = {
 	id: string,
 	name: string,
 	source_dir: string,
+	destination_dir: string,
+	restore_dir: string,
 	created_at: string,
-	backup_option: BackupOption,
+	last_used_at: string,
+	name_method: NameMethod,
+	backup_method: BackupMethod,
 };
 
 export type RequiredAction = { kind: "Ok" } | { kind: "NeedConfirm"; message: string } | { kind: "ShowError"; message: string };

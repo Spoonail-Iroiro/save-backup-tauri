@@ -1,0 +1,110 @@
+use std::{
+    path::PathBuf,
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde::{Deserialize, Serialize};
+use specta::Type;
+use uuid::Uuid;
+
+use crate::{
+    app::{json_i64_compat, profile::dto::ProfileCreateRequest},
+    core::{backup_method::BackupMethod, name_method::NameMethod},
+};
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
+pub struct Profile {
+    pub id: Uuid,
+    pub name: String,
+    pub source_dir: PathBuf,
+    pub destination_dir: PathBuf,
+    pub restore_dir: PathBuf,
+    #[serde(with = "json_i64_compat")]
+    #[specta(type = String)]
+    pub created_at: i64,
+    #[serde(with = "json_i64_compat")]
+    #[specta(type = String)]
+    pub last_used_at: i64,
+    pub name_method: NameMethod, // For legacy backup folder compat
+    pub backup_method: BackupMethod,
+}
+
+fn get_millisec_now() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("Why can we at the time before unix epoch?")
+        .as_millis() as i64
+}
+
+impl Profile {
+    pub fn new(
+        name: &str,
+        source_dir: PathBuf,
+        destination_dir: PathBuf,
+        restore_dir: PathBuf,
+        name_method: NameMethod,
+        backup_method: BackupMethod,
+    ) -> Self {
+        let id = Uuid::new_v4();
+
+        Profile {
+            id,
+            name: name.to_owned(),
+            source_dir,
+            destination_dir,
+            restore_dir,
+            created_at: get_millisec_now(),
+            last_used_at: get_millisec_now(),
+            name_method,
+            backup_method,
+        }
+    }
+
+    pub fn new_with_new_id(orig: Profile) -> Self {
+        Profile {
+            id: Uuid::new_v4(),
+            ..orig
+        }
+    }
+
+    pub fn update(&mut self, request: ProfileCreateRequest) {
+        let ProfileCreateRequest {
+            name,
+            source_dir,
+            destination_dir,
+            restore_dir,
+            name_method,
+            backup_method: backup_option,
+        } = request;
+        self.name = name;
+        self.source_dir = source_dir;
+        self.destination_dir = destination_dir;
+        self.restore_dir = restore_dir;
+        self.name_method = name_method;
+        self.backup_method = backup_option;
+    }
+
+    pub fn update_last_used(&mut self) {
+        self.last_used_at = get_millisec_now();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_serialize() {
+        let dummy_path = PathBuf::from("C:\\path\\to\\dummy\\dir");
+        let profile = Profile::new(
+            "New profile",
+            dummy_path.clone(), //
+            dummy_path.clone(),
+            dummy_path.clone(),
+            NameMethod::WithDate,
+            BackupMethod::All,
+        );
+
+        println!("{}", serde_json::to_string(&profile).unwrap());
+    }
+}

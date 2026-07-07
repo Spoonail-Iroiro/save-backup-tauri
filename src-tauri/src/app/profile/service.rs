@@ -1,11 +1,11 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, path::Path};
 
 use uuid::Uuid;
 
+use super::model::Profile;
 use crate::app::{
     error_response::ErrorResponsible,
-    profile::Profile,
-    profile_dto::{ProfileCreateRequest, ProfileSummary},
+    profile::dto::{ProfileCreateRequest, ProfileSummary},
     required_action::RequiredAction,
 };
 use thiserror::Error;
@@ -88,25 +88,48 @@ impl ProfileService {
         self.profiles.iter().map(|p| p.1.into()).collect()
     }
 
+    fn check_directory(name: &str, dir_path: &Path) -> RequiredAction {
+        if !dir_path.has_root() {
+            return RequiredAction::ShowError(format!("{name} is not an absolute path."));
+        }
+
+        if !dir_path.is_dir() {
+            return RequiredAction::NeedConfirm(format!(
+                "{name} doesn't exist, or not a directory."
+            ));
+        }
+
+        RequiredAction::Ok
+    }
+
     pub fn check_create_request(&self, request: ProfileCreateRequest) -> RequiredAction {
         println!("{:?}", request);
         if request.name.is_empty() {
             return RequiredAction::ShowError("Name shouldn't be empty.".to_string());
         }
 
-        if !request.source_dir.has_root() {
-            return RequiredAction::ShowError(
-                "Source directory is not an absolute path.".to_string(),
-            );
+        let source_result = Self::check_directory("Source directory", &request.source_dir);
+        let destination_result =
+            Self::check_directory("Destination directory", &request.destination_dir);
+        let restore_result = Self::check_directory("Restore directory", &request.restore_dir);
+
+        let mut confirm = String::new();
+
+        for result in [source_result, destination_result, restore_result] {
+            match &result {
+                RequiredAction::ShowError(_) => return result,
+                RequiredAction::NeedConfirm(message) => {
+                    confirm.push_str(&format!("- {}\n", message))
+                }
+                RequiredAction::Ok => (),
+            }
         }
 
-        if !request.source_dir.is_dir() {
-            return RequiredAction::NeedConfirm(
-                "Source directory doesn't exist, or not a directory. Proceed anyway?".to_string(),
-            );
+        // When at least one of them needs confirm
+        if !confirm.is_empty() {
+            confirm.push_str("Proceed anyway?");
+            return RequiredAction::NeedConfirm(confirm);
         }
-
-        // TODO: other directory validation
 
         // RequiredAction::NeedConfirm("Confirm test".to_string())
         RequiredAction::Ok
@@ -117,16 +140,43 @@ impl ProfileService {
 mod tests {
     use std::path::PathBuf;
 
-    use crate::core::backup_option::BackupOption;
+    use crate::core::{backup_method::BackupMethod, name_method::NameMethod};
 
     use super::*;
 
     // REVISIT: create() test to make sure no id dup
 
+    fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
+        Profile::new(
+            name,
+            PathBuf::from(format!("C:\\{path_id}\\src")),
+            PathBuf::from(format!("C:\\{path_id}\\dst")),
+            PathBuf::from(format!("C:\\{path_id}\\restore")),
+            NameMethod::WithDate,
+            BackupMethod::All,
+        )
+    }
+
+    fn simple_profile_create_request_factory(
+        name: &str,
+        path_id: &str,
+        name_method: NameMethod,
+        backup_method: BackupMethod,
+    ) -> ProfileCreateRequest {
+        ProfileCreateRequest {
+            name: name.to_string(),
+            source_dir: PathBuf::from(format!("C:\\{path_id}\\src")),
+            destination_dir: PathBuf::from(format!("C:\\{path_id}\\dst")),
+            restore_dir: PathBuf::from(format!("C:\\{path_id}\\restore")),
+            name_method,
+            backup_method,
+        }
+    }
+
     #[test]
     fn test_add() {
         let mut service = ProfileService::new();
-        let profile = Profile::new("New", PathBuf::from("C:\\somepath"));
+        let profile = simple_profile_factory("New", "test_add");
 
         service.add(&profile).unwrap();
     }
@@ -135,7 +185,7 @@ mod tests {
     #[test]
     fn test_add_retry_pattern() {
         let mut service = ProfileService::new();
-        let mut profile = Profile::new("New", PathBuf::from("C:\\somepath"));
+        let mut profile = simple_profile_factory("New", "add_retry");
 
         let result = loop {
             match service.add(&profile) {
@@ -155,22 +205,24 @@ mod tests {
     #[test]
     fn test_update() {
         let mut service = ProfileService::new();
-        let req = ProfileCreateRequest {
-            name: "Foo".to_string(),
-            source_dir: PathBuf::from("C:\\foo"),
-            backup_option: BackupOption::All,
-        };
+        let req = simple_profile_create_request_factory(
+            "Foo",
+            "foo",
+            NameMethod::WithDate,
+            BackupMethod::All,
+        );
 
         let id = service.create(req).expect("Failed to create profile");
 
-        let update_req = ProfileCreateRequest {
-            name: "Bar".to_string(),
-            source_dir: PathBuf::from("C:\\bar"),
-            backup_option: BackupOption::Pattern {
+        let update_req = simple_profile_create_request_factory(
+            "Bar",
+            "bar",
+            NameMethod::Legacy,
+            BackupMethod::Pattern {
                 includes: vec![],
                 excludes: vec![],
             },
-        };
+        );
 
         service
             .update(id, update_req)
@@ -181,14 +233,18 @@ mod tests {
         assert_eq!(
             profile,
             &Profile {
-                id,
+                id: profile.id,
                 name: "Bar".to_string(),
-                source_dir: PathBuf::from("C:\\bar"),
-                backup_option: BackupOption::Pattern {
+                source_dir: PathBuf::from("C:\\bar\\src"),
+                destination_dir: PathBuf::from("C:\\bar\\dst"),
+                restore_dir: PathBuf::from("C:\\bar\\restore"),
+                created_at: profile.created_at,
+                last_used_at: profile.last_used_at, // last used time is not update unless update explicitly
+                name_method: NameMethod::Legacy,
+                backup_method: BackupMethod::Pattern {
                     includes: vec![],
                     excludes: vec![]
-                },
-                created_at: profile.created_at
+                }
             }
         )
     }

@@ -5,7 +5,11 @@
   import MessageDialog from '$lib/components/dialog/MessageDialog.svelte';
   import DirectorySelector from '$lib/components/DirectorySelector.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
-  import { type ErrorResponse, type ProfileCreateRequest } from '$lib/types/bindings';
+  import {
+    type ErrorResponse,
+    type NameMethod,
+    type ProfileCreateRequest
+  } from '$lib/types/bindings';
   import { onMount } from 'svelte';
 
   let { title, onSubmit, loadData = null, blockSubmit = false }: PropType = $props();
@@ -18,10 +22,13 @@
     blockSubmit?: boolean;
   };
 
+  const nameMethods: NameMethod[] = ['WithDate', 'Legacy'];
+
   let name = $state('');
   let source = $state('');
   let destination = $state('');
   let restore = $state('');
+  let nameMethod = $state(nameMethods[0]);
 
   let isDialogOpen = $state(false);
   let dialogMessage = $state('');
@@ -30,6 +37,10 @@
     if (loadData != null) {
       name = loadData.name;
       source = loadData.source_dir;
+      destination = loadData.destination_dir;
+      restore = loadData.restore_dir;
+      nameMethod = loadData.name_method;
+      // REVISIT: Backup method
     }
   });
 
@@ -46,7 +57,10 @@
     const req: ProfileCreateRequest = {
       name,
       source_dir: source,
-      backup_option: { method: 'All' }
+      destination_dir: destination,
+      restore_dir: restore,
+      backup_method: { method: 'All' }, // REVISIT: Select backup method
+      name_method: nameMethod
     };
     onSubmit(req);
   }
@@ -66,6 +80,15 @@
   <DirectorySelector id="source" label="Source" bind:value={source} {onError} />
   <DirectorySelector id="destination" label="Destination" bind:value={destination} {onError} />
   <DirectorySelector id="restore" label="Restore" bind:value={restore} {onError} />
+  <div class="flex flex-row gap-form-button justify-start items-baseline">
+    <label for="nameMethod">Name Method</label>
+    <select id="nameMethod" bind:value={nameMethod} class="select w-auto">
+      {#each nameMethods as method (method)}
+        <option value={method}>{method}</option>
+      {/each}
+    </select>
+  </div>
+
   <hr class="hr" />
   <div class="flex flex-row justify-end hgap-common">
     <CommonButton onclick={onSubmitLocal} disabled={blockSubmit}>OK</CommonButton>

@@ -3,7 +3,7 @@ use specta::Type;
 
 #[derive(Debug, PartialEq, Serialize, Deserialize, Clone, Type)]
 #[serde(tag = "method")]
-pub enum BackupOption {
+pub enum BackupMethod {
     All,
     // For future implementation
     Pattern {
@@ -20,7 +20,7 @@ mod tests {
 
     #[test]
     fn test_serialize_all() {
-        let target = BackupOption::All;
+        let target = BackupMethod::All;
         let value = serde_json::to_value(target).unwrap();
 
         assert_eq!(
@@ -35,7 +35,7 @@ mod tests {
 
     #[test]
     fn test_serialize_pattern() {
-        let target = BackupOption::Pattern {
+        let target = BackupMethod::Pattern {
             includes: vec!["inc1".to_string()],
             excludes: vec!["exc1".to_string()],
         };

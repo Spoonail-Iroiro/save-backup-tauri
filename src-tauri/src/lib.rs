@@ -9,9 +9,11 @@ use crate::{
     app::{
         error_response::ErrorResponse,
         file::select_directory_utf8,
-        profile::Profile,
-        profile_dto::{ProfileCreateRequest, ProfileSummary},
-        profile_service::ProfileService,
+        profile::{
+            dto::{ProfileCreateRequest, ProfileSummary},
+            model::Profile,
+            service::ProfileService,
+        },
         required_action::RequiredAction,
         SharedProfileService,
     },
@@ -55,6 +57,26 @@ async fn get_profile(app: tauri::AppHandle, id: Uuid) -> Option<Profile> {
 
 #[tauri::command]
 #[specta::specta]
+async fn get_profile_as_update_request(
+    app: tauri::AppHandle,
+    id: Uuid,
+) -> Option<ProfileCreateRequest> {
+    with_service_profile(&app, |service| {
+        let profile = service.get(id).cloned()?;
+        let req = ProfileCreateRequest {
+            name: profile.name,
+            source_dir: profile.source_dir,
+            destination_dir: profile.destination_dir,
+            restore_dir: profile.restore_dir,
+            name_method: profile.name_method,
+            backup_method: profile.backup_method,
+        };
+        Some(req)
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
 async fn check_create_request(
     app: tauri::AppHandle,
     request: ProfileCreateRequest,
@@ -94,6 +116,7 @@ pub fn run() {
     let builder = tauri_specta::Builder::new().commands(collect_commands![
         get_profile,
         get_profile_summaries,
+        get_profile_as_update_request,
         create_profile,
         update_profile,
         select_directory,

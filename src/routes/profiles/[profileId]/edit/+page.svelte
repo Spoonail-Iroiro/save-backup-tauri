@@ -18,15 +18,6 @@
 
   let confirmDialogProvider = $state(new ConfirmDialogProvider());
 
-  let request = $derived.by(() => {
-    const req: ProfileCreateRequest = {
-      name: data.profile.name,
-      backup_option: data.profile.backup_option,
-      source_dir: data.profile.source_dir
-    };
-    return req;
-  });
-
   function openMessageDialog(message: string) {
     dialogMessage = message;
     isDialogOpen = true;
@@ -64,7 +55,12 @@
 
 <AppShell>
   {#key data}
-    <ProfileForm title="Edit Profile" {onSubmit} blockSubmit={processing} loadData={request} />
+    <ProfileForm
+      title="Edit Profile"
+      {onSubmit}
+      blockSubmit={processing}
+      loadData={data.loadedRequest}
+    />
   {/key}
   <MessageDialog bind:open={isDialogOpen} title="Error">{dialogMessage}</MessageDialog>
   <ConfirmDialogP provider={confirmDialogProvider} />
