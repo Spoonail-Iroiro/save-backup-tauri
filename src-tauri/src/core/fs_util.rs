@@ -10,6 +10,7 @@ pub mod file_rotate_bak;
 
 #[derive(Debug, Error)]
 pub enum FSError {
+    // REVISIT: proper source instead of source_display?
     #[error("Failed to manipulate files/directories: caused by '{source_display}' with {paths:?}")]
     IO {
         paths: Vec<PathBuf>,
@@ -17,8 +18,6 @@ pub enum FSError {
     },
     #[error("No file name for path {path}")]
     NoFileName { path: PathBuf },
-    #[error("Unknown error: {0}")]
-    Common(String),
 }
 
 impl FSError {

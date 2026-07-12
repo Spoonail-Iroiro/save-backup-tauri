@@ -2,9 +2,7 @@
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
   import DialogBase, { type ButtonSpec } from '$lib/components/dialog/DialogBase.svelte';
-  import type { PageProps } from './$types';
-
-  let { data }: PageProps = $props();
+  import { commands } from '$lib/types/bindings';
 
   type ButtonType = 'OK' | 'Cancel';
 
@@ -21,6 +19,11 @@
       isDefault: true
     }
   ];
+
+  async function onTestError() {
+    const result = await commands.errorCmdSample();
+    console.log(result);
+  }
 </script>
 
 <AppShell>
@@ -30,5 +33,6 @@
     >
     <CommonButton onclick={() => (open = true)}>Open</CommonButton>
     <p>{answer}</p>
+    <CommonButton onclick={onTestError}>Test error</CommonButton>
   </main>
 </AppShell>

@@ -31,3 +31,5 @@ impl<T: Display + ErrorResponsible> From<T> for ErrorResponse {
         }
     }
 }
+
+impl ErrorResponsible for anyhow::Error {}

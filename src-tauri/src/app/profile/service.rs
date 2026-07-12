@@ -89,6 +89,10 @@ impl ProfileService {
         self.profiles.get(&id)
     }
 
+    pub fn get_mut(&mut self, id: Uuid) -> Option<&mut Profile> {
+        self.profiles.get_mut(&id)
+    }
+
     pub fn get_summaries(&self) -> Vec<ProfileSummary> {
         self.profiles.iter().map(|p| p.1.into()).collect()
     }
@@ -131,8 +135,11 @@ impl ProfileService {
         Ok(())
     }
 
+    pub fn backup(&mut self) -> Result<(), StoreError> {
+        self.store.backup()
+    }
+
     pub fn check_create_request(&self, request: ProfileCreateRequest) -> RequiredAction {
-        println!("{:?}", request);
         if request.name.is_empty() {
             return RequiredAction::ShowError("Name shouldn't be empty.".to_string());
         }
@@ -175,52 +182,14 @@ mod tests {
     use crate::{
         app::profile::store::memory_profile_store::MemoryProfileStore,
         core::{backup_method::BackupMethod, name_method::NameMethod},
+        testutil::{
+            fixed_uuid_profile, simple_profile_create_request_factory, simple_profile_factory,
+        },
     };
 
     use super::*;
 
     // REVISIT: create() test to make sure no id dup
-
-    fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
-        Profile::new(
-            name,
-            PathBuf::from(format!("C:\\{path_id}\\src")),
-            PathBuf::from(format!("C:\\{path_id}\\dst")),
-            PathBuf::from(format!("C:\\{path_id}\\restore")),
-            NameMethod::WithDate,
-            BackupMethod::All,
-        )
-    }
-
-    fn fixed_uuid_profile(id: Uuid, name: &str, path_id: &str) -> Profile {
-        let mut profile = Profile::new(
-            name,
-            PathBuf::from(format!("C:\\{path_id}\\src")),
-            PathBuf::from(format!("C:\\{path_id}\\dst")),
-            PathBuf::from(format!("C:\\{path_id}\\restore")),
-            NameMethod::WithDate,
-            BackupMethod::All,
-        );
-        profile.id = id;
-
-        profile
-    }
-
-    fn simple_profile_create_request_factory(
-        name: &str,
-        path_id: &str,
-        name_method: NameMethod,
-        backup_method: BackupMethod,
-    ) -> ProfileCreateRequest {
-        ProfileCreateRequest {
-            name: name.to_string(),
-            source_dir: PathBuf::from(format!("C:\\{path_id}\\src")),
-            destination_dir: PathBuf::from(format!("C:\\{path_id}\\dst")),
-            restore_dir: PathBuf::from(format!("C:\\{path_id}\\restore")),
-            name_method,
-            backup_method,
-        }
-    }
 
     #[test]
     fn test_add() {

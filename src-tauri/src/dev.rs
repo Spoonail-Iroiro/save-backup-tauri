@@ -30,18 +30,13 @@ pub fn mock_profiles(n: usize) -> Vec<Profile> {
 
 #[cfg(test)]
 mod tests {
-    use std::{ffi::OsStr, fs, io, path::Path};
 
     use super::*;
 
     use uuid::Uuid;
-    use walkdir::WalkDir;
 
     use crate::{
-        app::{
-            error_response::ErrorResponse, file::AppFileError,
-            profile::service::ProfileServiceError::CommonError,
-        },
+        app::{error_response::ErrorResponse, fs::AppFileError},
         core::fs_util::file_rotate_bak::backup_file_rotate,
     };
 

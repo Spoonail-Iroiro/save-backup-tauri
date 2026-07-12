@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "test:unit": "vitest",
     "test": "npm run test:unit -- --run",
-    "dev:app": "npm run tauri dev"
+    "dev:app": "set RUST_BACKTRACE=1&&npm run tauri dev"
   },
   "license": "MIT",
   "dependencies": {

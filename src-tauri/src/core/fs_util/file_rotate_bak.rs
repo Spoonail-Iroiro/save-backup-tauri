@@ -1,11 +1,12 @@
 use std::{
     ffi::OsStr,
-    fs, io,
+    fs,
     path::{Path, PathBuf},
 };
 
 use crate::core::fs_util::{FSError, PathExt};
 
+// Constructs backup file name from source name and index
 fn bak_path(source_name: &OsStr, dst_dir: &Path, index: usize) -> PathBuf {
     let mut filename = source_name.to_os_string();
     filename.push(format!(".{index}"));
@@ -13,7 +14,7 @@ fn bak_path(source_name: &OsStr, dst_dir: &Path, index: usize) -> PathBuf {
     dst_dir.join(filename)
 }
 
-// Rename dst_dir/source_name.1 ~ source_name.max to backward, as long as dst is empty (for example, .3 will be renamed to .4 if .4 doesn't exist)
+// Rename dst_dir/source_name.1 ~ source_name.max to forward, as long as dst is empty (for example, .3 will be renamed to .4 if .4 doesn't exist)
 fn rename_forward(source_name: &OsStr, dst_dir: &Path, max: usize) -> Result<(), FSError> {
     // Try to rename forward
     for i in (1..=max).rev() {

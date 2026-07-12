@@ -1,6 +1,5 @@
 use std::path::PathBuf;
 
-use serde::Serialize;
 use tauri::Runtime;
 use tauri_plugin_dialog::DialogExt;
 use thiserror::Error;

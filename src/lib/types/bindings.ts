@@ -28,6 +28,8 @@ export const commands = {
 	updateProfile: (id: string, request: ProfileCreateRequest) => typedError<null, ErrorResponse>(__TAURI_INVOKE("update_profile", { id, request })),
 	selectDirectory: () => typedError<string | null, ErrorResponse>(__TAURI_INVOKE("select_directory")),
 	checkCreateRequest: (request: ProfileCreateRequest) => __TAURI_INVOKE<RequiredAction>("check_create_request", { request }),
+	updateLastUsed: (id: string) => typedError<null, ErrorResponse>(__TAURI_INVOKE("update_last_used", { id })),
+	errorCmdSample: () => typedError<null, ErrorResponse>(__TAURI_INVOKE("error_cmd_sample")),
 };
 
 /* Types */
