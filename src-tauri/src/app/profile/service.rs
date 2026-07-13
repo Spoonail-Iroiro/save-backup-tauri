@@ -107,6 +107,8 @@ impl ProfileService {
             ));
         }
 
+        // TODO: check path can be UTF-8 (only source dir?)
+
         RequiredAction::Ok
     }
 
