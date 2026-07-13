@@ -38,7 +38,7 @@ pub fn shelve(source: &Path, shelve_root: &Path, max: usize) -> Result<(), FSErr
     let destination = rot_provider.newest(source_name, shelve_root);
     if destination.exists() {
         let oldest = rot_provider.oldest(source_name, shelve_root);
-        trash_shelved(&oldest);
+        trash_shelved(&oldest)?;
         rename_forward(source_name, shelve_root, &rot_provider)?;
     }
 
@@ -48,16 +48,11 @@ pub fn shelve(source: &Path, shelve_root: &Path, max: usize) -> Result<(), FSErr
     Ok(())
 }
 
-fn trash_shelved(directory: &Path) {
-    // FIXME: mock implementation
-    let Some(filename) = directory.file_name() else {
-        return;
-    };
-    let mut new_name = OsString::new();
-    new_name.push(filename);
-    new_name.push(format!("_{}", Uuid::new_v4()));
-    let dst = directory.with_file_name(new_name);
-    let _ignore = std::fs::rename(directory, dst);
+fn trash_shelved(directory: &Path) -> Result<(), FSError> {
+    trash::delete(directory).map_err(|e| FSError::Trash {
+        path: directory.to_owned(),
+        source: e,
+    })
 }
 
 #[cfg(test)]
@@ -75,7 +70,7 @@ mod tests {
         std::fs::create_dir_all(&target).unwrap();
         assert!(target.exists());
 
-        trash_shelved(&target);
+        trash_shelved(&target).unwrap();
 
         assert!(!target.exists());
         assert!(temp_dir.path().exists());

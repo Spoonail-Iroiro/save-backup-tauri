@@ -10,7 +10,9 @@ pub enum FSError {
         paths: Vec<PathBuf>,
         source_display: String,
     },
-    #[error("No file name for path {path}")]
+    #[error("Failed to trash item: {path:?}")]
+    Trash { path: PathBuf, source: trash::Error },
+    #[error("No file name for path {path:?}")]
     NoFileName { path: PathBuf },
 }
 
