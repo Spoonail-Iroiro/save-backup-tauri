@@ -6,7 +6,8 @@ use std::{
 
 use thiserror::Error;
 
-pub mod file_rotate_bak;
+mod file_rotate_bak;
+pub use file_rotate_bak::*;
 
 #[derive(Debug, Error)]
 pub enum FSError {

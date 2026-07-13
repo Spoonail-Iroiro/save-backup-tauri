@@ -1,3 +1,4 @@
-pub mod backup_method;
+mod backup;
 pub mod fs_util;
-pub mod name_method;
+
+pub use backup::*;

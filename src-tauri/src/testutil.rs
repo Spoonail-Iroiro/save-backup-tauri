@@ -2,10 +2,8 @@ use std::path::PathBuf;
 
 use uuid::Uuid;
 
-use crate::{
-    app::profile::{dto::ProfileCreateRequest, model::Profile},
-    core::{backup_method::BackupMethod, name_method::NameMethod},
-};
+use crate::app::profile::{Profile, ProfileCreateRequest};
+use crate::core::{BackupMethod, NameMethod};
 
 pub fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
     Profile::new(

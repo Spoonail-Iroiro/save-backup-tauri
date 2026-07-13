@@ -7,10 +7,9 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use uuid::Uuid;
 
-use crate::{
-    app::{json_i64_compat, profile::dto::ProfileCreateRequest},
-    core::{backup_method::BackupMethod, name_method::NameMethod},
-};
+use crate::app::{json_i64_compat, profile::ProfileCreateRequest};
+
+use crate::core::{BackupMethod, NameMethod};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 pub struct Profile {

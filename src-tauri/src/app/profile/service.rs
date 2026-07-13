@@ -4,12 +4,11 @@ use uuid::Uuid;
 
 use super::model::Profile;
 use crate::app::{
-    error_response::ErrorResponsible,
     profile::{
-        dto::{ProfileCreateRequest, ProfileSummary},
         store::{ProfileStore, StoreError},
+        ProfileCreateRequest, ProfileSummary,
     },
-    required_action::RequiredAction,
+    ErrorResponsible, RequiredAction,
 };
 use thiserror::Error;
 
@@ -180,8 +179,8 @@ mod tests {
     };
 
     use crate::{
-        app::profile::store::memory_profile_store::MemoryProfileStore,
-        core::{backup_method::BackupMethod, name_method::NameMethod},
+        app::profile::store::MemoryProfileStore,
+        core::{BackupMethod, NameMethod},
         testutil::{
             fixed_uuid_profile, simple_profile_create_request_factory, simple_profile_factory,
         },

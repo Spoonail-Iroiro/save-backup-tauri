@@ -4,7 +4,7 @@ use tauri::Runtime;
 use tauri_plugin_dialog::DialogExt;
 use thiserror::Error;
 
-use crate::app::error_response::ErrorResponsible;
+use crate::app::ErrorResponsible;
 
 #[derive(Debug, Error)]
 pub enum AppFileError {
@@ -37,7 +37,7 @@ mod tests {
 
     use serde_json::Value::{self};
 
-    use crate::app::error_response::ErrorResponse;
+    use crate::app::ErrorResponse;
 
     use super::*;
 

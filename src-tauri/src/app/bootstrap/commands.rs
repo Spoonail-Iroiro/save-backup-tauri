@@ -5,15 +5,9 @@ use tracing::{error, warn};
 use uuid::Uuid;
 
 use crate::app::{
-    error_response::ErrorResponse,
-    fs::select_directory_utf8,
-    profile::{
-        dto::{ProfileCreateRequest, ProfileSummary},
-        model::Profile,
-        service::ProfileService,
-    },
-    required_action::RequiredAction,
-    SharedProfileService,
+    profile::{Profile, ProfileCreateRequest, ProfileService, ProfileSummary},
+    util::select_directory_utf8,
+    ErrorResponse, RequiredAction, SharedProfileService,
 };
 
 fn with_service_profile_mut<T>(

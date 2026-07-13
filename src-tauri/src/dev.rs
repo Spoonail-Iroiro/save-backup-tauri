@@ -1,9 +1,7 @@
 use std::path::PathBuf;
 
-use crate::{
-    app::profile::model::Profile,
-    core::{backup_method::BackupMethod, name_method::NameMethod},
-};
+use crate::app::profile::Profile;
+use crate::core::{BackupMethod, NameMethod};
 
 fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
     Profile::new(
@@ -35,15 +33,13 @@ mod tests {
 
     use uuid::Uuid;
 
-    use crate::{
-        app::{error_response::ErrorResponse, fs::AppFileError},
-        core::fs_util::file_rotate_bak::backup_file_rotate,
-    };
-
     use serde::{Deserialize, Serialize};
     use specta::Type;
 
-    use crate::app::json_i64_compat;
+    use crate::{
+        app::{json_i64_compat, util::AppFileError, ErrorResponse},
+        core::fs_util::backup_file_rotate,
+    };
 
     #[test]
     fn test_dev() {

@@ -1,7 +1,3 @@
-#[cfg(debug_assertions)]
-use specta_typescript::Typescript;
-
-use crate::app::bootstrap::{self, collect_tauri_commands};
 mod app;
 mod core;
 mod dev;
@@ -9,9 +5,14 @@ mod dev;
 #[cfg(test)]
 mod testutil;
 
+use crate::app::bootstrap;
+
+#[cfg(debug_assertions)]
+use specta_typescript::Typescript;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = collect_tauri_commands();
+    let builder = bootstrap::collect_tauri_commands();
 
     #[cfg(debug_assertions)]
     builder

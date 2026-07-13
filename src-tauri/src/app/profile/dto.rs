@@ -5,10 +5,8 @@ use specta::Type;
 use uuid::Uuid;
 
 use super::model::Profile;
-use crate::{
-    app::json_i64_compat,
-    core::{backup_method::BackupMethod, name_method::NameMethod},
-};
+use crate::app::json_i64_compat;
+use crate::core::{BackupMethod, NameMethod};
 
 #[derive(Debug, Clone, Serialize, Type)]
 pub struct ProfileSummary {

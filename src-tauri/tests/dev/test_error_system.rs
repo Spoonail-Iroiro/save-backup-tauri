@@ -2,7 +2,7 @@ use std::fmt::Display;
 
 use serde::Serialize;
 use specta::Type;
-use tracing::{error, warn};
+use tracing::error;
 
 #[derive(Debug, Clone, Serialize, Type)]
 pub struct ErrorResponse {

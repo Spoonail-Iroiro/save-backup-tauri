@@ -1,4 +1,4 @@
-use crate::app::profile::{model::Profile, store::ProfileStore};
+use crate::app::profile::{store::ProfileStore, Profile};
 
 pub struct MemoryProfileStore {
     profiles: Vec<Profile>,
