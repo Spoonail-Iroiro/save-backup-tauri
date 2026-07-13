@@ -38,7 +38,7 @@ mod tests {
 
     use crate::{
         app::{json_i64_compat, util::AppFileError, ErrorResponse},
-        core::fs_util::backup_file_rotate,
+        core::fs_util::backup_file_rotate_dotone,
     };
 
     #[test]
@@ -49,7 +49,7 @@ mod tests {
 
         let test_temp_foo = test_root.join("test_temp").join("foo.txt");
         let test_temp_bak_dir = test_root.join("test_temp").join("bak");
-        backup_file_rotate(&test_temp_foo, &test_temp_bak_dir, 5).unwrap();
+        backup_file_rotate_dotone(&test_temp_foo, &test_temp_bak_dir, 5).unwrap();
 
         // for entry in WalkDir::new(test_root) {
         //     let entry = entry.unwrap();

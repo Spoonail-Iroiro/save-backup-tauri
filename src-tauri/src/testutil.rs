@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use uuid::Uuid;
 
@@ -44,4 +44,14 @@ pub fn simple_profile_create_request_factory(
         name_method,
         backup_method,
     }
+}
+
+pub fn child_names(root: &Path) -> Vec<String> {
+    let mut files: Vec<_> = std::fs::read_dir(root)
+        .unwrap()
+        .map(|re| re.unwrap().file_name().to_str().unwrap().to_owned())
+        .collect();
+    files.sort();
+
+    files
 }

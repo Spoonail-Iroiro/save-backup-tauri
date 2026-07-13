@@ -8,7 +8,7 @@ use crate::{
         model::Profile,
         store::{ProfileStore, StoreError},
     },
-    core::fs_util::backup_file_rotate,
+    core::fs_util::backup_file_rotate_dotone,
 };
 
 pub struct JsonProfileStore {
@@ -84,7 +84,7 @@ impl ProfileStore for JsonProfileStore {
         if self.file_still_not_created() {
             return Ok(());
         }
-        backup_file_rotate(&self.path, &self.backup_dir, 5).map_local_err(StoreError::Backup)
+        backup_file_rotate_dotone(&self.path, &self.backup_dir, 5).map_local_err(StoreError::Backup)
     }
 }
 
