@@ -1,12 +1,12 @@
 mod directory;
 mod error;
 mod file_rotate_bak;
-mod main;
 mod path_ext;
+mod rename;
 mod rotated_path_provider;
 pub use directory::*;
 pub use error::*;
 pub use file_rotate_bak::*;
-pub use main::*;
 pub use path_ext::*;
+pub use rename::*;
 pub use rotated_path_provider::*;
