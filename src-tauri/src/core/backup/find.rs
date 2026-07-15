@@ -3,10 +3,22 @@ use std::path::{Path, PathBuf};
 use crate::core::{
     detect_backup_name_method,
     fs_util::{get_child_dirnames, FSError},
-    NameMethod,
+    BackupNameFormat, NameMethod,
 };
 
-pub fn list_backup_names(
+pub fn list_backup_names<T>(backup_root: &Path) -> Result<Vec<T>, FSError>
+where
+    T: BackupNameFormat,
+{
+    let rtn = get_child_dirnames(backup_root)?
+        .into_iter()
+        .filter_map(|name| name.parse().ok())
+        .collect();
+    Ok(rtn)
+}
+
+// REVISIT: use list_backup_names?
+pub fn list_backup_names_str(
     backup_root: &Path,
     name_method: NameMethod,
 ) -> Result<Vec<String>, FSError> {
@@ -44,7 +56,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_get_backup_names() {
+    fn test_get_backup_names_str() {
         let root = tempfile::Builder::new().tempdir().unwrap();
 
         let dir_names = [
@@ -57,13 +69,27 @@ mod tests {
             .iter()
             .for_each(|name| std::fs::create_dir(root.path().join(name)).unwrap());
 
-        let backup_names_with_ts =
-            list_backup_names(root.path(), NameMethod::WithDate).expect("Failed to open directory");
+        let backup_names_with_ts = list_backup_names_str(root.path(), NameMethod::WithDate)
+            .expect("Failed to open directory");
 
         assert_eq!(backup_names_with_ts, [dir_names[0], dir_names[1]]);
 
-        let backup_names_legacy = list_backup_names(root.path(), NameMethod::Legacy).unwrap();
+        let backup_names_legacy = list_backup_names_str(root.path(), NameMethod::Legacy).unwrap();
 
         assert_eq!(backup_names_legacy, [dir_names[2]]);
+    }
+
+    #[test]
+    fn test_get_backup_names_empty() {
+        let root = tempfile::Builder::new().tempdir().unwrap();
+
+        let backup_names_with_ts = list_backup_names_str(root.path(), NameMethod::WithDate)
+            .expect("Failed to open directory");
+
+        assert!(backup_names_with_ts.is_empty());
+
+        let backup_names_legacy = list_backup_names_str(root.path(), NameMethod::Legacy).unwrap();
+
+        assert!(backup_names_legacy.is_empty());
     }
 }

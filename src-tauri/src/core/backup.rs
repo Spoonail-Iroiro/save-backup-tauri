@@ -1,9 +1,9 @@
 mod find;
 mod model;
-mod name_operation;
+mod naming;
 mod shelve;
 
 pub use find::*;
 pub use model::*;
-pub use name_operation::*;
+pub use naming::*;
 pub use shelve::*;
