@@ -1,10 +1,10 @@
 use crate::core::{
-    BackupId, BackupNameError, BackupNameFormat, BackupNameLegacy, BackupNameWithTimestamp,
-    NameMethod,
+    BackupId, BackupName, BackupNameError, BackupNameLegacy, BackupNameLike,
+    BackupNameWithTimestamp, NameMethod,
 };
 
 pub fn get_new_backup_id(
-    backup_names: &[impl BackupNameFormat],
+    backup_names: &[impl BackupNameLike],
 ) -> Result<BackupId, BackupNameError> {
     let max_id = backup_names
         .iter()
@@ -15,18 +15,21 @@ pub fn get_new_backup_id(
     (max_id + 1).try_into()
 }
 
-pub fn detect_backup_name_method(backup_name: &str) -> Option<NameMethod> {
-    let with_timestamp = backup_name.parse::<BackupNameWithTimestamp>();
-    if with_timestamp.is_ok() {
-        return Some(NameMethod::WithDate);
+pub(super) fn detect_backup_name_format(name: &str) -> Option<BackupName> {
+    if let Ok(bname) = name.parse::<BackupNameWithTimestamp>() {
+        return Some(BackupName::WithTimestamp(bname));
     }
 
-    let legacy = backup_name.parse::<BackupNameLegacy>();
-    if legacy.is_ok() {
-        return Some(NameMethod::Legacy);
+    if let Ok(bname) = name.parse::<BackupNameLegacy>() {
+        return Some(BackupName::Legacy(bname));
     }
 
     None
+}
+
+pub fn detect_backup_name_method(name: &str) -> Option<NameMethod> {
+    let result = detect_backup_name_format(name);
+    result.map(|bname| bname.kind())
 }
 
 #[cfg(test)]

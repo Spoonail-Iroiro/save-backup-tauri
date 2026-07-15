@@ -1,11 +1,33 @@
-use std::str::FromStr;
+use std::{fmt::Display, str::FromStr};
 
-use crate::core::{backup::naming::split_into_parts, BackupId, BackupNameError};
+use crate::core::{
+    backup::naming::split_into_parts, BackupId, BackupNameError, BackupNameLike, NameMethod,
+};
 
+#[derive(Debug, Clone, PartialEq)]
 pub struct BackupNameLegacy {
     pub source_name: String,
     pub id: BackupId,
     pub memo: Option<String>,
+}
+
+impl BackupNameLike for BackupNameLegacy {
+    const KIND: NameMethod = NameMethod::Legacy;
+    fn backup_id(&self) -> BackupId {
+        self.id
+    }
+}
+
+impl Display for BackupNameLegacy {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.source_name)?;
+        write!(f, "__{}", self.id)?;
+        if let Some(memo) = &self.memo {
+            write!(f, "__{}", memo)?;
+        }
+
+        Ok(())
+    }
 }
 
 impl FromStr for BackupNameLegacy {

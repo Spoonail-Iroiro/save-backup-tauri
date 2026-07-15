@@ -2,6 +2,7 @@ mod backup_id;
 mod backup_name;
 mod error;
 mod func;
+pub mod list;
 mod timestamp;
 
 pub use backup_id::*;
