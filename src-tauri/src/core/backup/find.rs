@@ -6,6 +6,22 @@ use crate::core::{
     BackupNameFormat, NameMethod,
 };
 
+/// Suggests auto-detected backup name method (format) for a backup root.
+///
+/// Returns the latest format if the root is empty.
+pub fn suggest_backup_name_format(backup_root: &Path) -> Result<NameMethod, FSError> {
+    let formats = list_backup_names_and_methods(backup_root)?;
+    let contains_legacy = formats
+        .iter()
+        .any(|(format, _)| *format == NameMethod::Legacy);
+
+    if contains_legacy {
+        Ok(NameMethod::Legacy)
+    } else {
+        Ok(NameMethod::WithDate)
+    }
+}
+
 pub fn list_backup_names<T>(backup_root: &Path) -> Result<Vec<T>, FSError>
 where
     T: BackupNameFormat,
