@@ -1,9 +1,9 @@
-mod backup_method;
-mod func;
-mod name_method;
+mod find;
+mod model;
+mod naming;
 mod shelve;
 
-pub use backup_method::*;
-pub use func::*;
-pub use name_method::*;
+pub use find::*;
+pub use model::*;
+pub use naming::*;
 pub use shelve::*;
