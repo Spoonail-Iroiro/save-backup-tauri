@@ -1,9 +1,47 @@
 use std::path::{Path, PathBuf};
 
+use thiserror::Error;
+
 use crate::core::{
     fs_util::{get_child_dirnames, FSError},
     NameMethod,
 };
+
+const MAX_ID: usize = 9999;
+
+#[derive(Debug, Error)]
+pub enum BackupNameError {
+    #[error("Backup id exceeded its limit ({MAX_ID})")]
+    ExceedIdLimit,
+}
+
+pub fn construct_backup_name_with_timestamp(
+    source_name: &str,
+    backup_id: usize,
+    timestamp: &str,
+    memo: &str,
+) -> Result<String, BackupNameError> {
+    let formatted_id = format_backup_id(backup_id)?;
+    Ok([source_name, &formatted_id, timestamp, memo].join("__"))
+}
+
+fn format_backup_id(backup_id: usize) -> Result<String, BackupNameError> {
+    if backup_id > MAX_ID {
+        return Err(BackupNameError::ExceedIdLimit);
+    }
+
+    todo!("4-digit, Padded 0")
+}
+
+pub fn get_new_backup_id(backup_names: &[&str]) -> usize {
+    let max_id = backup_names
+        .iter()
+        .filter_map(|bname| get_backup_id(bname))
+        .max()
+        .unwrap_or(0);
+
+    max_id + 1
+}
 
 pub fn detect_backup_name_method(backup_name: &str) -> Option<NameMethod> {
     if is_with_timestamp_backup_name(backup_name) {
@@ -18,17 +56,17 @@ pub fn detect_backup_name_method(backup_name: &str) -> Option<NameMethod> {
 }
 
 fn is_legacy_backup_name(backup_name: &str) -> bool {
-    let mut parts = backup_name.split("__");
+    let parts = split_into_parts(backup_name);
 
-    let Some(_) = parts.next() else {
+    let Some(parts) = parts else {
         return false;
     };
 
-    let Some(id) = parts.next() else {
+    if parts.len() <= 2 {
         return false;
-    };
+    }
 
-    if !is_backup_id(id) {
+    if !is_backup_id(parts[1]) {
         return false;
     }
 
@@ -36,29 +74,45 @@ fn is_legacy_backup_name(backup_name: &str) -> bool {
 }
 
 fn is_with_timestamp_backup_name(backup_name: &str) -> bool {
-    let mut parts = backup_name.split("__");
+    let parts = split_into_parts(backup_name);
 
-    let Some(_) = parts.next() else {
+    let Some(parts) = parts else {
         return false;
     };
 
-    let Some(id) = parts.next() else {
-        return false;
-    };
-
-    if !is_backup_id(id) {
+    if parts.len() <= 3 {
         return false;
     }
 
-    let Some(timestamp) = parts.next() else {
+    if !is_backup_id(parts[1]) {
         return false;
-    };
+    }
 
-    if !is_timestamp(timestamp) {
+    if !is_timestamp(parts[2]) {
         return false;
     }
 
     true
+}
+
+fn get_backup_id(backup_name: &str) -> Option<usize> {
+    let parts = split_into_parts(backup_name)?;
+    if (parts.len() <= 1) {
+        return None;
+    }
+
+    parse_backup_id(parts[1])
+}
+
+fn split_into_parts(backup_name: &str) -> Option<Vec<&str>> {
+    let parts: Vec<_> = backup_name.split("__").collect();
+
+    Some(parts)
+}
+
+fn parse_backup_id(id_str: &str) -> Option<usize> {
+    // REVISIT: We only check usize parsability here
+    id_str.parse::<usize>().ok()
 }
 
 /// A backup id is a unique id within the profile
