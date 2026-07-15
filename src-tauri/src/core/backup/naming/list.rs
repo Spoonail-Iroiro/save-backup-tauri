@@ -1,28 +1,48 @@
 use crate::core::{
-    backup::naming::detect_backup_name_format, detect_backup_name_method, BackupName,
-    BackupNameError, BackupNameLegacy, BackupNameLike, BackupNameWithTimestamp, NameMethod,
+    backup::naming::detect_backup_name_format, detect_backup_name_method, get_new_backup_id,
+    take_timestamp, BackupName, BackupNameError, BackupNameFormat, BackupNameFormatKind,
 };
+
+pub fn create_new_backup_name_t<T>(
+    source_name: &str,
+    backup_names: &[T],
+    memo: Option<&str>,
+) -> Result<T, BackupNameError>
+where
+    T: BackupNameFormat,
+{
+    let next_index = get_new_backup_id(&backup_names)?;
+
+    let name = T::construct(
+        &source_name,
+        next_index,
+        take_timestamp(),
+        memo.map(|s| s.into()),
+    );
+
+    Ok(name)
+}
 
 /// Suggests auto-detected backup name method (format) for existing backups.
 ///
 /// Returns the latest format if passed `names` are empty.
-pub fn suggest_backup_name_format<S>(names: &[S]) -> NameMethod
+pub fn suggest_backup_name_format<S>(names: &[S]) -> BackupNameFormatKind
 where
     S: AsRef<str>,
 {
-    let formats = list_detected_backup_name_methods(names);
+    let formats = list_detected_backup_name_formats(names);
     let contains_legacy = formats
         .iter()
-        .any(|(format, _)| *format == NameMethod::Legacy);
+        .any(|(format, _)| *format == BackupNameFormatKind::Legacy);
 
     if contains_legacy {
-        NameMethod::Legacy
+        BackupNameFormatKind::Legacy
     } else {
-        NameMethod::WithDate
+        BackupNameFormatKind::WithDate
     }
 }
 
-pub fn list_detected_backup_name_methods<S>(names: &[S]) -> Vec<(NameMethod, &str)>
+pub fn list_detected_backup_name_formats<S>(names: &[S]) -> Vec<(BackupNameFormatKind, &str)>
 where
     S: AsRef<str>,
 {
@@ -38,7 +58,7 @@ where
 
 pub fn list_backup_names<T, S>(names: &[S]) -> Vec<T>
 where
-    T: BackupNameLike,
+    T: BackupNameFormat,
     S: AsRef<str>,
 {
     names
@@ -69,6 +89,8 @@ where
 
 #[cfg(test)]
 mod tests {
+    use crate::core::{BackupNameLegacy, BackupNameWithTimestamp};
+
     use super::*;
 
     #[test]
@@ -81,44 +103,44 @@ mod tests {
 
         let result = suggest_backup_name_format(&dir_names);
 
-        assert_eq!(result, NameMethod::Legacy);
+        assert_eq!(result, BackupNameFormatKind::Legacy);
 
         let result = suggest_backup_name_format(&dir_names[0..2]);
 
-        assert_eq!(result, NameMethod::WithDate);
+        assert_eq!(result, BackupNameFormatKind::WithDate);
 
         // Should suggest the latest format when empty
         let result = suggest_backup_name_format(&dir_names[0..0]);
 
-        assert_eq!(result, NameMethod::WithDate);
+        assert_eq!(result, BackupNameFormatKind::WithDate);
     }
 
     #[test]
-    fn test_detect_backup_name_methods() {
+    fn test_list_detected_backup_name_formats() {
         let dir_names = [
             "Save__0001__202407291715",
             "Save__0002__202508291715",
             "Save__0003",
         ];
 
-        let result = list_detected_backup_name_methods(&dir_names);
+        let result = list_detected_backup_name_formats(&dir_names);
 
-        assert_eq!(result[0], (NameMethod::WithDate, dir_names[0]));
-        assert_eq!(result[1], (NameMethod::WithDate, dir_names[1]));
-        assert_eq!(result[2], (NameMethod::Legacy, dir_names[2]));
+        assert_eq!(result[0], (BackupNameFormatKind::WithDate, dir_names[0]));
+        assert_eq!(result[1], (BackupNameFormatKind::WithDate, dir_names[1]));
+        assert_eq!(result[2], (BackupNameFormatKind::Legacy, dir_names[2]));
     }
 
     #[test]
-    fn test_detect_backup_name_methods_empty() {
+    fn test_list_detected_backup_name_formats_empty() {
         let dir_names: [&str; 0] = [];
 
-        let result = list_detected_backup_name_methods(&dir_names);
+        let result = list_detected_backup_name_formats(&dir_names);
 
         assert!(result.is_empty());
     }
 
     #[test]
-    fn test_get_backup_names() {
+    fn test_list_backup_names() {
         let dir_names = [
             "Save__0001__202407291715",
             "Save__0002__202508291715",
@@ -145,7 +167,7 @@ mod tests {
     }
 
     #[test]
-    fn test_get_backup_names_empty() {
+    fn test_list_backup_names_empty() {
         let dir_names: [&str; 0] = [];
 
         let backup_names_with_ts: Vec<BackupNameWithTimestamp> = list_backup_names(&dir_names);

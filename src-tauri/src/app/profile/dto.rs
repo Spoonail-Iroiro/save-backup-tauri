@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::model::Profile;
 use crate::app::json_i64_compat;
-use crate::core::{BackupMethod, NameMethod};
+use crate::core::{BackupMethod, BackupNameFormatKind};
 
 #[derive(Debug, Clone, Serialize, Type)]
 pub struct ProfileSummary {
@@ -37,7 +37,7 @@ pub struct ProfileCreateRequest {
     pub source_dir: PathBuf,
     pub destination_dir: PathBuf,
     pub restore_dir: PathBuf,
-    pub name_method: NameMethod,
+    pub name_method: BackupNameFormatKind,
     pub backup_method: BackupMethod,
 }
 

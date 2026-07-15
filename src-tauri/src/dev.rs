@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use crate::app::profile::Profile;
-use crate::core::{BackupMethod, NameMethod};
+use crate::core::{BackupMethod, BackupNameFormatKind};
 
 fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
     Profile::new(
@@ -9,7 +9,7 @@ fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
         PathBuf::from(format!("C:\\{path_id}\\src")),
         PathBuf::from(format!("C:\\{path_id}\\dst")),
         PathBuf::from(format!("C:\\{path_id}\\restore")),
-        NameMethod::WithDate,
+        BackupNameFormatKind::WithDate,
         BackupMethod::All,
     )
 }

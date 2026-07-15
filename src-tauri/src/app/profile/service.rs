@@ -182,7 +182,7 @@ mod tests {
 
     use crate::{
         app::profile::store::MemoryProfileStore,
-        core::{BackupMethod, NameMethod},
+        core::{BackupMethod, BackupNameFormatKind},
         testutil::{
             fixed_uuid_profile, simple_profile_create_request_factory, simple_profile_factory,
         },
@@ -227,7 +227,7 @@ mod tests {
         let req = simple_profile_create_request_factory(
             "Foo",
             "foo",
-            NameMethod::WithDate,
+            BackupNameFormatKind::WithDate,
             BackupMethod::All,
         );
 
@@ -236,7 +236,7 @@ mod tests {
         let update_req = simple_profile_create_request_factory(
             "Bar",
             "bar",
-            NameMethod::Legacy,
+            BackupNameFormatKind::Legacy,
             BackupMethod::Pattern {
                 includes: vec![],
                 excludes: vec![],
@@ -259,7 +259,7 @@ mod tests {
                 restore_dir: PathBuf::from("C:\\bar\\restore"),
                 created_at: profile.created_at,
                 last_used_at: profile.last_used_at, // last used time is not update unless update explicitly
-                name_method: NameMethod::Legacy,
+                name_method: BackupNameFormatKind::Legacy,
                 backup_method: BackupMethod::Pattern {
                     includes: vec![],
                     excludes: vec![]

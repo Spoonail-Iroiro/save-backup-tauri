@@ -1,12 +1,6 @@
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Type)]
-pub enum NameMethod {
-    Legacy,
-    WithDate,
-}
-
 #[derive(Debug, PartialEq, Serialize, Deserialize, Clone, Type)]
 #[serde(tag = "method")]
 pub enum BackupMethod {

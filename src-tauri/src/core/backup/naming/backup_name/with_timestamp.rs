@@ -1,8 +1,8 @@
 use std::{fmt::Display, str::FromStr};
 
 use crate::core::{
-    backup::naming::split_into_parts, BackupId, BackupNameError, BackupNameLike, NameMethod,
-    Timestamp,
+    backup::naming::split_into_parts, BackupId, BackupNameError, BackupNameFormat,
+    BackupNameFormatKind, Timestamp,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -13,10 +13,25 @@ pub struct BackupNameWithTimestamp {
     pub memo: Option<String>,
 }
 
-impl BackupNameLike for BackupNameWithTimestamp {
-    const KIND: NameMethod = NameMethod::WithDate;
+impl BackupNameFormat for BackupNameWithTimestamp {
+    const KIND: BackupNameFormatKind = BackupNameFormatKind::WithDate;
+
     fn backup_id(&self) -> BackupId {
         self.id
+    }
+
+    fn construct(
+        source_name: &str,
+        backup_id: BackupId,
+        timestamp: Timestamp,
+        memo: Option<&str>,
+    ) -> Self {
+        Self {
+            source_name: source_name.to_string(),
+            id: backup_id,
+            timestamp,
+            memo: memo.map(|s| s.to_string()),
+        }
     }
 }
 

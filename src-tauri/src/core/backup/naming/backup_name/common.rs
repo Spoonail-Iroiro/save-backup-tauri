@@ -1,15 +1,29 @@
 use std::{fmt::Display, str::FromStr};
 
-use crate::core::{
-    BackupId, BackupNameError, BackupNameLegacy, BackupNameWithTimestamp, NameMethod,
-};
+use serde::{Deserialize, Serialize};
+use specta::Type;
 
-pub trait BackupNameLike: Display + FromStr {
-    const KIND: NameMethod;
+use crate::core::{BackupId, BackupNameLegacy, BackupNameWithTimestamp, Timestamp};
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Type)]
+pub enum BackupNameFormatKind {
+    Legacy,
+    WithDate,
+}
+
+pub trait BackupNameFormat: Display + FromStr {
+    const KIND: BackupNameFormatKind;
     fn backup_id(&self) -> BackupId;
-    fn kind(&self) -> NameMethod {
+    fn kind(&self) -> BackupNameFormatKind {
         Self::KIND
     }
+
+    fn construct(
+        source_name: &str,
+        backup_id: BackupId,
+        timestamp: Timestamp,
+        memo: Option<&str>,
+    ) -> Self;
 }
 
 /// Backup name unaware of its format
@@ -19,7 +33,7 @@ pub enum BackupName {
 }
 
 impl BackupName {
-    pub fn kind(&self) -> NameMethod {
+    pub fn kind(&self) -> BackupNameFormatKind {
         match self {
             BackupName::Legacy(l) => l.kind(),
             BackupName::WithTimestamp(ts) => ts.kind(),

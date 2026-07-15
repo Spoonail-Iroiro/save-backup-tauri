@@ -1,7 +1,8 @@
 use std::{fmt::Display, str::FromStr};
 
 use crate::core::{
-    backup::naming::split_into_parts, BackupId, BackupNameError, BackupNameLike, NameMethod,
+    backup::naming::split_into_parts, BackupId, BackupNameError, BackupNameFormat,
+    BackupNameFormatKind,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -11,10 +12,24 @@ pub struct BackupNameLegacy {
     pub memo: Option<String>,
 }
 
-impl BackupNameLike for BackupNameLegacy {
-    const KIND: NameMethod = NameMethod::Legacy;
+impl BackupNameFormat for BackupNameLegacy {
+    const KIND: BackupNameFormatKind = BackupNameFormatKind::Legacy;
+
     fn backup_id(&self) -> BackupId {
         self.id
+    }
+
+    fn construct(
+        source_name: &str,
+        backup_id: BackupId,
+        _timestamp: crate::core::Timestamp,
+        memo: Option<&str>,
+    ) -> Self {
+        Self {
+            source_name: source_name.to_string(),
+            id: backup_id,
+            memo: memo.map(|s| s.to_string()),
+        }
     }
 }
 

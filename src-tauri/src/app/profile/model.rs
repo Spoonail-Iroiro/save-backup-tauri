@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use crate::app::{json_i64_compat, profile::ProfileCreateRequest};
 
-use crate::core::{BackupMethod, NameMethod};
+use crate::core::{BackupMethod, BackupNameFormatKind};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
 pub struct Profile {
@@ -24,7 +24,7 @@ pub struct Profile {
     #[serde(with = "json_i64_compat")]
     #[specta(type = String)]
     pub last_used_at: i64,
-    pub name_method: NameMethod, // For legacy backup folder compat
+    pub name_method: BackupNameFormatKind, // For legacy backup folder compat
     pub backup_method: BackupMethod,
 }
 
@@ -41,7 +41,7 @@ impl Profile {
         source_dir: PathBuf,
         destination_dir: PathBuf,
         restore_dir: PathBuf,
-        name_method: NameMethod,
+        name_method: BackupNameFormatKind,
         backup_method: BackupMethod,
     ) -> Self {
         let id = Uuid::new_v4();
@@ -100,7 +100,7 @@ mod tests {
             dummy_path.clone(), //
             dummy_path.clone(),
             dummy_path.clone(),
-            NameMethod::WithDate,
+            BackupNameFormatKind::WithDate,
             BackupMethod::All,
         );
 

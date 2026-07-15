@@ -10,6 +10,7 @@ use crate::core::fs_util::FSError;
 /// - Failed to open (while `root` fail will return Err)
 /// - Directory name is not UTF-8
 pub fn get_child_dirnames(root: &Path) -> Result<Vec<String>, FSError> {
+    // TODO: proper context
     let children = std::fs::read_dir(root).map_err(|e| FSError::io(&[root.into()], e))?;
 
     let filenames = children

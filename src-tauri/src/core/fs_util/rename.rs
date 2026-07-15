@@ -1,8 +1,4 @@
-use std::{
-    ffi::OsStr,
-    fs,
-    path::{Path, PathBuf},
-};
+use std::{ffi::OsStr, fs, path::Path};
 
 use crate::core::fs_util::{FSError, RotatedPathProvider};
 

@@ -1,13 +1,17 @@
 use std::path::PathBuf;
 
+use anyhow::{anyhow, Context};
 use tauri::Manager;
 use tracing::{error, warn};
 use uuid::Uuid;
 
-use crate::app::{
-    profile::{Profile, ProfileCreateRequest, ProfileService, ProfileSummary},
-    util::select_directory_utf8,
-    ErrorResponse, RequiredAction, SharedProfileService,
+use crate::{
+    app::{
+        profile::{Profile, ProfileCreateRequest, ProfileService, ProfileSummary},
+        util::select_directory_utf8,
+        ErrorResponse, RequiredAction, SharedProfileService,
+    },
+    core::{list_backup_names, BackupNameFormatKind, BackupNameLegacy, BackupNameWithTimestamp},
 };
 
 fn with_service_profile_mut<T>(
@@ -128,6 +132,70 @@ pub async fn update_last_used(app: tauri::AppHandle, id: Uuid) -> Result<(), Err
 #[specta::specta]
 pub async fn select_directory(app: tauri::AppHandle) -> Result<Option<PathBuf>, ErrorResponse> {
     log_error(|| select_directory_utf8(app).map_err(Into::into))
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn list_backup_names_in_profile(
+    app: tauri::AppHandle,
+    profile_id: Uuid,
+) -> Result<Vec<String>, ErrorResponse> {
+    log_error(|| {
+        with_service_profile(&app, |service| {
+            let profile = service
+                .get(profile_id)
+                .ok_or(anyhow!("Failed to list backup names"))?;
+
+            let rtn: Vec<String> = match &profile.name_method {
+                BackupNameFormatKind::WithDate => {
+                    list_backup_names::<BackupNameWithTimestamp>(&profile.destination_dir)
+                        .with_context(|| {
+                            format!(
+                                "Failed to access directory: {}",
+                                &profile.destination_dir.display()
+                            )
+                        })?
+                        .iter()
+                        .map(|bname| bname.to_string())
+                        .collect()
+                }
+                BackupNameFormatKind::Legacy => {
+                    list_backup_names::<BackupNameLegacy>(&profile.destination_dir)
+                        .with_context(|| {
+                            format!(
+                                "Failed to access directory: {}",
+                                &profile.destination_dir.display()
+                            )
+                        })?
+                        .iter()
+                        .map(|bname| bname.to_string())
+                        .collect()
+                }
+            };
+
+            Ok(rtn)
+        })
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn get_new_backup_name(
+    app: tauri::AppHandle,
+    profile_id: Uuid,
+    tag: &str,
+) -> Result<(), ErrorResponse> {
+    todo!()
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn take_backup(
+    app: tauri::AppHandle,
+    profile_id: Uuid,
+    name: &str,
+) -> Result<(), ErrorResponse> {
+    todo!()
 }
 
 #[tauri::command]

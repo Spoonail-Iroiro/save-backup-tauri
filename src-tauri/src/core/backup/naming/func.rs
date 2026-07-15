@@ -1,10 +1,14 @@
 use crate::core::{
-    BackupId, BackupName, BackupNameError, BackupNameLegacy, BackupNameLike,
-    BackupNameWithTimestamp, NameMethod,
+    BackupId, BackupName, BackupNameError, BackupNameFormat, BackupNameFormatKind,
+    BackupNameLegacy, BackupNameWithTimestamp, Timestamp,
 };
 
+pub fn take_timestamp() -> Timestamp {
+    todo!()
+}
+
 pub fn get_new_backup_id(
-    backup_names: &[impl BackupNameLike],
+    backup_names: &[impl BackupNameFormat],
 ) -> Result<BackupId, BackupNameError> {
     let max_id = backup_names
         .iter()
@@ -27,7 +31,7 @@ pub(super) fn detect_backup_name_format(name: &str) -> Option<BackupName> {
     None
 }
 
-pub fn detect_backup_name_method(name: &str) -> Option<NameMethod> {
+pub fn detect_backup_name_method(name: &str) -> Option<BackupNameFormatKind> {
     let result = detect_backup_name_format(name);
     result.map(|bname| bname.kind())
 }
@@ -39,27 +43,27 @@ mod tests {
     fn test_detect_backup_name_method() {
         assert_eq!(
             detect_backup_name_method("Save__0001__202407291715"),
-            Some(NameMethod::WithDate)
+            Some(BackupNameFormatKind::WithDate)
         );
 
         assert_eq!(
             detect_backup_name_method("Save__0123__202407291715__my_memo"),
-            Some(NameMethod::WithDate)
+            Some(BackupNameFormatKind::WithDate)
         );
 
         assert_eq!(
             detect_backup_name_method("save_my_awesome_game__4080__195408010359"),
-            Some(NameMethod::WithDate)
+            Some(BackupNameFormatKind::WithDate)
         );
 
         assert_eq!(
             detect_backup_name_method("Save__0123"),
-            Some(NameMethod::Legacy)
+            Some(BackupNameFormatKind::Legacy)
         );
 
         assert_eq!(
             detect_backup_name_method("Save__0101__my_memo"),
-            Some(NameMethod::Legacy)
+            Some(BackupNameFormatKind::Legacy)
         );
 
         assert_eq!(detect_backup_name_method("justafile"), None);

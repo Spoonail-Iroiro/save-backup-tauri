@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use uuid::Uuid;
 
 use crate::app::profile::{Profile, ProfileCreateRequest};
-use crate::core::{BackupMethod, NameMethod};
+use crate::core::{BackupMethod, BackupNameFormatKind};
 
 pub fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
     Profile::new(
@@ -11,7 +11,7 @@ pub fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
         PathBuf::from(format!("C:\\{path_id}\\src")),
         PathBuf::from(format!("C:\\{path_id}\\dst")),
         PathBuf::from(format!("C:\\{path_id}\\restore")),
-        NameMethod::WithDate,
+        BackupNameFormatKind::WithDate,
         BackupMethod::All,
     )
 }
@@ -22,7 +22,7 @@ pub fn fixed_uuid_profile(id: Uuid, name: &str, path_id: &str) -> Profile {
         PathBuf::from(format!("C:\\{path_id}\\src")),
         PathBuf::from(format!("C:\\{path_id}\\dst")),
         PathBuf::from(format!("C:\\{path_id}\\restore")),
-        NameMethod::WithDate,
+        BackupNameFormatKind::WithDate,
         BackupMethod::All,
     );
     profile.id = id;
@@ -33,7 +33,7 @@ pub fn fixed_uuid_profile(id: Uuid, name: &str, path_id: &str) -> Profile {
 pub fn simple_profile_create_request_factory(
     name: &str,
     path_id: &str,
-    name_method: NameMethod,
+    name_method: BackupNameFormatKind,
     backup_method: BackupMethod,
 ) -> ProfileCreateRequest {
     ProfileCreateRequest {
