@@ -3,8 +3,6 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use uuid::Uuid;
-
 use crate::core::fs_util::{rename_forward, FSError, PathExt, RotatedPathProvider};
 
 struct ShelveRotatedPathProvider {

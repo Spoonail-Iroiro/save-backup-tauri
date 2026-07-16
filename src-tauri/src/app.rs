@@ -1,4 +1,5 @@
 pub mod bootstrap;
+pub mod consts;
 pub mod json_i64_compat;
 pub mod profile;
 pub mod util;

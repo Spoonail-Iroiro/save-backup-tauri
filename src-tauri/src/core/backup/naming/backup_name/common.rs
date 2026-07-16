@@ -41,12 +41,12 @@ impl BackupName {
         }
     }
 
-    pub fn backup_id(&self) -> BackupId {
-        match self {
-            BackupName::Legacy(l) => l.backup_id(),
-            BackupName::WithTimestamp(ts) => ts.backup_id(),
-        }
-    }
+    // pub fn backup_id(&self) -> BackupId {
+    //     match self {
+    //         BackupName::Legacy(l) => l.backup_id(),
+    //         BackupName::WithTimestamp(ts) => ts.backup_id(),
+    //     }
+    // }
 }
 
 // BackupName has no implementation of FromStr

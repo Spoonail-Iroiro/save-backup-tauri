@@ -14,6 +14,19 @@ use crate::core::{
     CombinedError,
 };
 
+// Restore from backup, with shelving to "remove" source safely
+pub fn restore_with_shelve(
+    source: &Path,
+    backup_root: &Path,
+    backup_name: &str,
+    shelve_root: &Path,
+    shelve_max: usize,
+) -> Result<(), CombinedError> {
+    core::shelve(source, shelve_root, shelve_max)?;
+    core::fs_util::copy_tree(&backup_root.join(backup_name), source)?;
+    Ok(())
+}
+
 pub fn take_backup(
     format: BackupNameFormatKind,
     source: &Path,

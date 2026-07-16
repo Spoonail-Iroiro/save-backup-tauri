@@ -1,17 +1,18 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use anyhow::{anyhow, Context};
+use anyhow::Context;
 use tauri::Manager;
 use tracing::{error, warn};
 use uuid::Uuid;
 
 use crate::{
     app::{
+        consts,
         profile::{Profile, ProfileCreateRequest, ProfileService, ProfileSummary},
         util::select_directory_utf8,
         ErrorResponse, RequiredAction, SharedProfileService,
     },
-    core::facade,
+    core::{facade, BackupNameFormatKind},
 };
 
 type AppResult<T> = Result<T, ErrorResponse>;
@@ -137,6 +138,12 @@ pub async fn select_directory(app: tauri::AppHandle) -> AppResult<Option<PathBuf
 
 #[tauri::command]
 #[specta::specta]
+pub async fn suggest_backup_name_format(backup_root: &Path) -> AppResult<BackupNameFormatKind> {
+    log_error(|| facade::suggest_backup_name_format_kind(backup_root))
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn list_backup_names(app: tauri::AppHandle, profile_id: Uuid) -> AppResult<Vec<String>> {
     log_error(|| {
         with_service_profile(&app, |service| {
@@ -173,18 +180,46 @@ pub async fn create_new_backup_name(
 
 #[tauri::command]
 #[specta::specta]
-pub async fn take_backup(app: tauri::AppHandle, profile_id: Uuid, name: &str) -> AppResult<()> {
+pub async fn take_backup(
+    app: tauri::AppHandle,
+    profile_id: Uuid,
+    backup_name: &str,
+) -> AppResult<()> {
     log_error(|| {
         with_service_profile(&app, |service| {
             let profile = service
-                .get(profile_id)
-                .ok_or(anyhow!("Failed to take a backup due to missing profile id"))?;
+                .get_or_err(profile_id)
+                .context("Failed to take a backup")?;
 
             facade::take_backup(
                 profile.name_method,
                 &profile.source_dir,
                 &profile.destination_dir,
-                name,
+                backup_name,
+            )
+        })
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn restore_from_backup(
+    app: tauri::AppHandle,
+    profile_id: Uuid,
+    backup_name: &str,
+) -> AppResult<()> {
+    log_error(|| {
+        with_service_profile(&app, |service| {
+            let profile = service
+                .get_or_err(profile_id)
+                .context("Failed to restore from backup")?;
+
+            facade::restore_with_shelve(
+                &profile.source_dir,
+                &profile.destination_dir,
+                backup_name,
+                &profile.restore_dir,
+                consts::SHELVE_MAX,
             )
         })
     })

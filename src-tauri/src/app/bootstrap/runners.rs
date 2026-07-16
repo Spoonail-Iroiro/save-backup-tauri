@@ -30,10 +30,12 @@ pub fn collect_tauri_commands() -> tauri_specta::Builder<Wry> {
         commands::update_profile,
         commands::update_last_used,
         commands::select_directory,
-        commands::error_cmd_sample,
         commands::list_backup_names,
         commands::create_new_backup_name,
         commands::take_backup,
+        commands::restore_from_backup,
+        commands::error_cmd_sample,
+        commands::suggest_backup_name_format
     ])
 }
 

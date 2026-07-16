@@ -4,8 +4,7 @@
 /// Also, some functions may accept only typed backup names, so you might need to
 /// convert your names (like directory names under backup root) with these functions first.
 use crate::core::{
-    get_new_backup_id, take_timestamp, BackupName, BackupNameError, BackupNameFormat,
-    BackupNameFormatKind, BackupNameLegacy, BackupNameWithTimestamp,
+    BackupName, BackupNameFormat, BackupNameFormatKind, BackupNameLegacy, BackupNameWithTimestamp,
 };
 
 /// Suggests auto-detected backup name method (format) for existing backups.
@@ -15,7 +14,7 @@ pub fn suggest_backup_name_format<S>(names: &[S]) -> BackupNameFormatKind
 where
     S: AsRef<str>,
 {
-    let bnames = list_detected_backup_names(&names);
+    let bnames = list_detected_backup_names(names);
     let contains_legacy = bnames
         .iter()
         .any(|bname| bname.kind() == BackupNameFormatKind::Legacy);

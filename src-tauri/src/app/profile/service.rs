@@ -94,9 +94,9 @@ impl ProfileService {
         self.get(id).ok_or(ProfileServiceError::ProfileNotFound(id))
     }
 
-    pub fn get_mut(&mut self, id: Uuid) -> Option<&mut Profile> {
-        self.profiles.get_mut(&id)
-    }
+    // pub fn get_mut(&mut self, id: Uuid) -> Option<&mut Profile> {
+    //     self.profiles.get_mut(&id)
+    // }
 
     pub fn get_mut_or_err(&mut self, id: Uuid) -> Result<&mut Profile, ProfileServiceError> {
         self.profiles

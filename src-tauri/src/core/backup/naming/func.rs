@@ -1,8 +1,5 @@
 /// Operations that need typed backup names
-use crate::core::{
-    BackupId, BackupName, BackupNameError, BackupNameFormat, BackupNameFormatKind,
-    BackupNameLegacy, BackupNameWithTimestamp, Timestamp,
-};
+use crate::core::{BackupId, BackupNameError, BackupNameFormat, Timestamp};
 
 pub fn take_timestamp() -> Timestamp {
     todo!()
@@ -16,14 +13,9 @@ pub fn create_new_backup_name_t<T>(
 where
     T: BackupNameFormat,
 {
-    let next_index = get_new_backup_id(&backup_names)?;
+    let next_index = get_new_backup_id(backup_names)?;
 
-    let name = T::construct(
-        &source_name,
-        next_index,
-        take_timestamp(),
-        memo.map(|s| s.into()),
-    );
+    let name = T::construct(source_name, next_index, take_timestamp(), memo);
 
     Ok(name)
 }
@@ -38,9 +30,4 @@ pub fn get_new_backup_id(
         .unwrap_or(0);
 
     (max_id + 1).try_into()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
 }
