@@ -25,6 +25,8 @@ pub struct ProfileService {
 pub enum ProfileServiceError {
     #[error("Profile id is not unique")]
     NotUniqueId,
+    #[error("Validation failed: {0}")]
+    Validation(String),
     #[error("No profile with id {0}")]
     ProfileNotFound(Uuid),
     #[error("Unknown error occured: {0}")]
