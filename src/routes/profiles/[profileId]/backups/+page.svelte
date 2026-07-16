@@ -3,7 +3,7 @@
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
-  import { getBackups, getProfiles } from '$lib/mock/mock-data';
+  import { getBackups } from '$lib/mock/mock-data';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();

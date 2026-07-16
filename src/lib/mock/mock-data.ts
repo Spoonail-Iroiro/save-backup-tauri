@@ -1,5 +1,3 @@
-import type { Profile } from '$lib/types/profile';
-
 const profileNames = [
   'Minecraft Survival',
   'Minecraft Creative',
@@ -67,22 +65,22 @@ function getDummyUuids(amount: number): string[] {
   return rtn;
 }
 
-export function getProfiles(amount: number): Profile[] {
-  const ids = getDummyUuids(amount);
-  const names = choices(profileNames, amount);
+// export function getProfiles(amount: number): Profile[] {
+//   const ids = getDummyUuids(amount);
+//   const names = choices(profileNames, amount);
 
-  const rtn: Profile[] = [];
+//   const rtn: Profile[] = [];
 
-  for (let i = 0; i < amount; ++i) {
-    rtn.push({
-      id: ids[i],
-      name: names[i],
-      createdAt: randInt(1000, 800000)
-    });
-  }
+//   for (let i = 0; i < amount; ++i) {
+//     rtn.push({
+//       id: ids[i],
+//       name: names[i],
+//       createdAt: randInt(1000, 800000)
+//     });
+//   }
 
-  return rtn;
-}
+//   return rtn;
+// }
 
 function dateTestString(): string {
   const year = randInt(2024, 2024 + 3);

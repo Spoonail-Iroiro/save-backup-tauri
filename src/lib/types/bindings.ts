@@ -7,49 +7,65 @@ export const commands = {
 	getProfile: (id: string) => __TAURI_INVOKE<{
 	id: string,
 	name: string,
-	source_dir: string,
-	destination_dir: string,
+	source_dir: SourcePathBuf_Serialize,
+	backup_root: string,
 	restore_dir: string,
 	created_at: string,
 	last_used_at: string,
-	name_method: NameMethod,
+	backup_name_format: BackupNameFormatKind,
 	backup_method: BackupMethod,
 } | null>("get_profile", { id }),
 	getProfileSummaries: () => __TAURI_INVOKE<ProfileSummary_Serialize[]>("get_profile_summaries"),
 	getProfileAsUpdateRequest: (id: string) => __TAURI_INVOKE<{
 	name: string,
-	source_dir: string,
-	destination_dir: string,
+	source_dir: SourcePathBuf_Serialize,
+	backup_root: string,
 	restore_dir: string,
-	name_method: NameMethod,
+	backup_name_format: BackupNameFormatKind,
 	backup_method: BackupMethod,
 } | null>("get_profile_as_update_request", { id }),
-	createProfile: (request: ProfileCreateRequest) => typedError<string, ErrorResponse>(__TAURI_INVOKE("create_profile", { request })),
-	updateProfile: (id: string, request: ProfileCreateRequest) => typedError<null, ErrorResponse>(__TAURI_INVOKE("update_profile", { id, request })),
-	selectDirectory: () => typedError<string | null, ErrorResponse>(__TAURI_INVOKE("select_directory")),
-	checkCreateRequest: (request: ProfileCreateRequest) => __TAURI_INVOKE<RequiredAction>("check_create_request", { request }),
+	checkCreateRequest: (request: ProfileCreateRequest_Deserialize) => __TAURI_INVOKE<RequiredAction>("check_create_request", { request }),
+	createProfile: (request: ProfileCreateRequest_Deserialize) => typedError<string, ErrorResponse>(__TAURI_INVOKE("create_profile", { request })),
+	updateProfile: (id: string, request: ProfileCreateRequest_Deserialize) => typedError<null, ErrorResponse>(__TAURI_INVOKE("update_profile", { id, request })),
 	updateLastUsed: (id: string) => typedError<null, ErrorResponse>(__TAURI_INVOKE("update_last_used", { id })),
+	selectDirectory: () => typedError<string | null, ErrorResponse>(__TAURI_INVOKE("select_directory")),
+	listBackupNames: (profileId: string) => typedError<string[], ErrorResponse>(__TAURI_INVOKE("list_backup_names", { profileId })),
+	createNewBackupName: (profileId: string, memo: string | null) => typedError<string, ErrorResponse>(__TAURI_INVOKE("create_new_backup_name", { profileId, memo })),
+	takeBackup: (profileId: string, backupName: string) => typedError<null, ErrorResponse>(__TAURI_INVOKE("take_backup", { profileId, backupName })),
+	restoreFromBackup: (profileId: string, backupName: string) => typedError<null, ErrorResponse>(__TAURI_INVOKE("restore_from_backup", { profileId, backupName })),
 	errorCmdSample: () => typedError<null, ErrorResponse>(__TAURI_INVOKE("error_cmd_sample")),
+	suggestBackupNameFormat: (backupRoot: string) => typedError<BackupNameFormatKind, ErrorResponse>(__TAURI_INVOKE("suggest_backup_name_format", { backupRoot })),
 };
 
 /* Types */
 export type BackupMethod = { method: "All" } | { method: "Pattern"; includes: string[]; excludes: string[] };
+
+export type BackupNameFormatKind = "Legacy" | "WithDate";
 
 export type ErrorResponse = {
 	kind: string,
 	message: string,
 };
 
-export type NameMethod = "Legacy" | "WithDate";
-
 export type Profile = Profile_Serialize | Profile_Deserialize;
 
-export type ProfileCreateRequest = {
+export type ProfileCreateRequest = ProfileCreateRequest_Serialize | ProfileCreateRequest_Deserialize;
+
+export type ProfileCreateRequest_Deserialize = {
 	name: string,
-	source_dir: string,
-	destination_dir: string,
+	source_dir: SourcePathBuf_Deserialize,
+	backup_root: string,
 	restore_dir: string,
-	name_method: NameMethod,
+	backup_name_format: BackupNameFormatKind,
+	backup_method: BackupMethod,
+};
+
+export type ProfileCreateRequest_Serialize = {
+	name: string,
+	source_dir: SourcePathBuf_Serialize,
+	backup_root: string,
+	restore_dir: string,
+	backup_name_format: BackupNameFormatKind,
 	backup_method: BackupMethod,
 };
 
@@ -72,28 +88,34 @@ export type ProfileSummary_Serialize = {
 export type Profile_Deserialize = {
 	id: string,
 	name: string,
-	source_dir: string,
-	destination_dir: string,
+	source_dir: SourcePathBuf_Deserialize,
+	backup_root: string,
 	restore_dir: string,
 	created_at: string,
 	last_used_at: string,
-	name_method: NameMethod,
+	backup_name_format: BackupNameFormatKind,
 	backup_method: BackupMethod,
 };
 
 export type Profile_Serialize = {
 	id: string,
 	name: string,
-	source_dir: string,
-	destination_dir: string,
+	source_dir: SourcePathBuf_Serialize,
+	backup_root: string,
 	restore_dir: string,
 	created_at: string,
 	last_used_at: string,
-	name_method: NameMethod,
+	backup_name_format: BackupNameFormatKind,
 	backup_method: BackupMethod,
 };
 
 export type RequiredAction = { kind: "Ok" } | { kind: "NeedConfirm"; message: string } | { kind: "ShowError"; message: string };
+
+export type SourcePathBuf = SourcePathBuf_Serialize | SourcePathBuf_Deserialize;
+
+export type SourcePathBuf_Deserialize = string;
+
+export type SourcePathBuf_Serialize = string;
 
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {

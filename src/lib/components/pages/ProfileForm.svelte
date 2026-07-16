@@ -6,8 +6,8 @@
   import DirectorySelector from '$lib/components/DirectorySelector.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
   import {
+    type BackupNameFormatKind,
     type ErrorResponse,
-    type NameMethod,
     type ProfileCreateRequest
   } from '$lib/types/bindings';
   import { onMount } from 'svelte';
@@ -22,13 +22,13 @@
     blockSubmit?: boolean;
   };
 
-  const nameMethods: NameMethod[] = ['WithDate', 'Legacy'];
+  const backupNameFormats: BackupNameFormatKind[] = ['WithDate', 'Legacy'];
 
   let name = $state('');
   let source = $state('');
-  let destination = $state('');
+  let backupRoot = $state('');
   let restore = $state('');
-  let nameMethod = $state(nameMethods[0]);
+  let backupNameFormat = $state(backupNameFormats[0]);
 
   let isDialogOpen = $state(false);
   let dialogMessage = $state('');
@@ -37,9 +37,9 @@
     if (loadData != null) {
       name = loadData.name;
       source = loadData.source_dir;
-      destination = loadData.destination_dir;
+      backupRoot = loadData.backup_root;
       restore = loadData.restore_dir;
-      nameMethod = loadData.name_method;
+      backupNameFormat = loadData.backup_name_format;
       // REVISIT: Backup method
     }
   });
@@ -57,10 +57,10 @@
     const req: ProfileCreateRequest = {
       name,
       source_dir: source,
-      destination_dir: destination,
+      backup_root: backupRoot,
       restore_dir: restore,
       backup_method: { method: 'All' }, // REVISIT: Select backup method
-      name_method: nameMethod
+      backup_name_format: backupNameFormat
     };
     onSubmit(req);
   }
@@ -78,12 +78,12 @@
     <input type="text" name="name" id="name" autocomplete="off" bind:value={name} class="input" />
   </div>
   <DirectorySelector id="source" label="Source" bind:value={source} {onError} />
-  <DirectorySelector id="destination" label="Destination" bind:value={destination} {onError} />
+  <DirectorySelector id="destination" label="Destination" bind:value={backupRoot} {onError} />
   <DirectorySelector id="restore" label="Restore" bind:value={restore} {onError} />
   <div class="flex flex-row gap-form-button justify-start items-baseline">
     <label for="nameMethod">Name Method</label>
-    <select id="nameMethod" bind:value={nameMethod} class="select w-auto">
-      {#each nameMethods as method (method)}
+    <select id="nameMethod" bind:value={backupNameFormat} class="select w-auto">
+      {#each backupNameFormats as method (method)}
         <option value={method}>{method}</option>
       {/each}
     </select>
