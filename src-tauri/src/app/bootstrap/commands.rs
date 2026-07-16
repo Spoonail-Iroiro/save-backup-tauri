@@ -193,7 +193,7 @@ pub async fn take_backup(
 
             facade::take_backup(
                 profile.name_method,
-                &profile.source_dir,
+                profile.source_dir.get(),
                 &profile.destination_dir,
                 backup_name,
             )

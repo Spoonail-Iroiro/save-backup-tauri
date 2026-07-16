@@ -21,12 +21,11 @@ pub struct ProfileService {
 // #[error("Profile id is not unique: {}", self.0.id)]
 // pub struct UniqueIdError(pub Profile);
 
+// TODO: move to error.rs
 #[derive(Error, Debug)]
 pub enum ProfileServiceError {
     #[error("Profile id is not unique")]
     NotUniqueId,
-    #[error("Validation failed: {0}")]
-    Validation(String),
     #[error("No profile with id {0}")]
     ProfileNotFound(Uuid),
     #[error("Unknown error occured: {0}")]
@@ -159,7 +158,7 @@ impl ProfileService {
             return RequiredAction::ShowError("Name shouldn't be empty.".to_string());
         }
 
-        let source_result = Self::check_directory("Source directory", &request.source_dir);
+        let source_result = Self::check_directory("Source directory", &request.source_dir.get());
         let destination_result =
             Self::check_directory("Destination directory", &request.destination_dir);
         let restore_result = Self::check_directory("Restore directory", &request.restore_dir);
@@ -268,7 +267,7 @@ mod tests {
             &Profile {
                 id: profile.id,
                 name: "Bar".to_string(),
-                source_dir: PathBuf::from("C:\\bar\\src"),
+                source_dir: PathBuf::from("C:\\bar\\src").try_into().unwrap(),
                 destination_dir: PathBuf::from("C:\\bar\\dst"),
                 restore_dir: PathBuf::from("C:\\bar\\restore"),
                 created_at: profile.created_at,

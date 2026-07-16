@@ -6,7 +6,9 @@ use crate::core::{BackupMethod, BackupNameFormatKind};
 fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
     Profile::new(
         name,
-        PathBuf::from(format!("C:\\{path_id}\\src")),
+        PathBuf::from(format!("C:\\{path_id}\\src"))
+            .try_into()
+            .unwrap(),
         PathBuf::from(format!("C:\\{path_id}\\dst")),
         PathBuf::from(format!("C:\\{path_id}\\restore")),
         BackupNameFormatKind::WithDate,

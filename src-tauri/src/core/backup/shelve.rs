@@ -3,7 +3,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::core::fs_util::{rename_forward, FSError, PathExt, RotatedPathProvider};
+use crate::core::fs_util::{rename_forward, FSError, RotatedPathProvider, SourcePathBuf};
 
 struct ShelveRotatedPathProvider {
     max: usize,
@@ -29,9 +29,9 @@ impl RotatedPathProvider for ShelveRotatedPathProvider {
     }
 }
 
-pub fn shelve(source: &Path, shelve_root: &Path, max: usize) -> Result<(), FSError> {
+pub fn shelve(source: &SourcePathBuf, shelve_root: &Path, max: usize) -> Result<(), FSError> {
     let rot_provider = ShelveRotatedPathProvider::new(max);
-    let source_name = source.filename_or_err()?;
+    let source_name = source.source_name_os();
     rename_forward(source_name, shelve_root, &rot_provider)?;
     let destination = rot_provider.newest(source_name, shelve_root);
     if destination.exists() {
@@ -40,8 +40,8 @@ pub fn shelve(source: &Path, shelve_root: &Path, max: usize) -> Result<(), FSErr
         rename_forward(source_name, shelve_root, &rot_provider)?;
     }
 
-    std::fs::rename(source, &destination)
-        .map_err(|e| FSError::io(&[source.to_owned(), destination], e))?;
+    std::fs::rename(source.get(), &destination)
+        .map_err(|e| FSError::io(&[source.get().to_owned(), destination], e))?;
 
     Ok(())
 }
@@ -56,7 +56,7 @@ fn trash_shelved(directory: &Path) -> Result<(), FSError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::{Path, PathBuf};
+    use std::path::Path;
 
     use crate::testutil::child_names;
 
@@ -74,12 +74,12 @@ mod tests {
         assert!(temp_dir.path().exists());
     }
 
-    fn create_shelve_target_dir(root: &Path) -> PathBuf {
+    fn create_shelve_target_dir(root: &Path) -> SourcePathBuf {
         let target = root.join("dir_to_shelve");
         std::fs::create_dir_all(&target).unwrap();
         std::fs::write(target.join("contents.txt"), "foo").unwrap();
 
-        target
+        target.try_into().unwrap()
     }
 
     fn get_shelved_content(shelve_dir: &Path) -> String {
@@ -98,11 +98,11 @@ mod tests {
 
         let target = create_shelve_target_dir(temp_dir.path());
 
-        assert!(target.exists());
+        assert!(target.get().exists());
 
         shelve(&target, &shelve_root, 3).unwrap();
 
-        assert!(!target.exists());
+        assert!(!target.get().exists());
         assert_eq!(
             get_shelved_content(&shelve_root.join("0__dir_to_shelve")),
             "foo"

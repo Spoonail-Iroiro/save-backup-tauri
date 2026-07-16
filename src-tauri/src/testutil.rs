@@ -8,7 +8,9 @@ use crate::core::{BackupMethod, BackupNameFormatKind};
 pub fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
     Profile::new(
         name,
-        PathBuf::from(format!("C:\\{path_id}\\src")),
+        PathBuf::from(format!("C:\\{path_id}\\src"))
+            .try_into()
+            .unwrap(),
         PathBuf::from(format!("C:\\{path_id}\\dst")),
         PathBuf::from(format!("C:\\{path_id}\\restore")),
         BackupNameFormatKind::WithDate,
@@ -19,7 +21,9 @@ pub fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
 pub fn fixed_uuid_profile(id: Uuid, name: &str, path_id: &str) -> Profile {
     let mut profile = Profile::new(
         name,
-        PathBuf::from(format!("C:\\{path_id}\\src")),
+        PathBuf::from(format!("C:\\{path_id}\\src"))
+            .try_into()
+            .unwrap(),
         PathBuf::from(format!("C:\\{path_id}\\dst")),
         PathBuf::from(format!("C:\\{path_id}\\restore")),
         BackupNameFormatKind::WithDate,
@@ -38,7 +42,9 @@ pub fn simple_profile_create_request_factory(
 ) -> ProfileCreateRequest {
     ProfileCreateRequest {
         name: name.to_string(),
-        source_dir: PathBuf::from(format!("C:\\{path_id}\\src")),
+        source_dir: PathBuf::from(format!("C:\\{path_id}\\src"))
+            .try_into()
+            .unwrap(),
         destination_dir: PathBuf::from(format!("C:\\{path_id}\\dst")),
         restore_dir: PathBuf::from(format!("C:\\{path_id}\\restore")),
         name_method,

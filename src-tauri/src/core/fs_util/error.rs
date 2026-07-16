@@ -12,6 +12,8 @@ pub enum FSError {
     },
     #[error("Failed to trash item: {path:?}")]
     Trash { path: PathBuf, source: trash::Error },
+    #[error("Validation failed: {0}")]
+    Validation(String),
     #[error("No file name for path {path:?}")]
     NoFileName { path: PathBuf },
 }

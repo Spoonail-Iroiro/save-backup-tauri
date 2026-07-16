@@ -9,21 +9,21 @@ use anyhow::Context;
 
 use crate::core::{
     self,
-    fs_util::{self, PathExt},
+    fs_util::{self, SourcePathBuf},
     list, BackupNameFormat, BackupNameFormatKind, BackupNameLegacy, BackupNameWithTimestamp,
     CombinedError,
 };
 
 // Restore from backup, with shelving to "remove" source safely
 pub fn restore_with_shelve(
-    source: &Path,
+    source: &SourcePathBuf,
     backup_root: &Path,
     backup_name: &str,
     shelve_root: &Path,
     shelve_max: usize,
 ) -> Result<(), CombinedError> {
     core::shelve(source, shelve_root, shelve_max)?;
-    core::fs_util::copy_tree(&backup_root.join(backup_name), source)?;
+    core::fs_util::copy_tree(&backup_root.join(backup_name), source.get())?;
     Ok(())
 }
 
@@ -47,12 +47,11 @@ pub fn take_backup(
 
 pub fn create_new_backup_name(
     format: BackupNameFormatKind,
-    source: &Path,
+    source: &SourcePathBuf,
     backup_root: &Path,
     memo: Option<&str>,
 ) -> Result<String, CombinedError> {
-    // TODO: Guarantee source always UTF-8 filename?
-    let source_name = source.filename_or_err()?.to_string_lossy();
+    let source_name = source.source_name();
 
     match format {
         BackupNameLegacy::KIND => {
