@@ -158,7 +158,7 @@ impl ProfileService {
             return RequiredAction::ShowError("Name shouldn't be empty.".to_string());
         }
 
-        let source_result = Self::check_directory("Source directory", &request.source_dir.get());
+        let source_result = Self::check_directory("Source directory", request.source_dir.get());
         let backup_root_result =
             Self::check_directory("Destination directory", &request.backup_root);
         let restore_result = Self::check_directory("Restore directory", &request.restore_dir);
