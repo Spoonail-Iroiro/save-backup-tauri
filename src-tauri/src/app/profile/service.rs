@@ -109,22 +109,6 @@ impl ProfileService {
         self.profiles.iter().map(|p| p.1.into()).collect()
     }
 
-    fn check_directory(name: &str, dir_path: &Path) -> RequiredAction {
-        if !dir_path.has_root() {
-            return RequiredAction::ShowError(format!("{name} is not an absolute path."));
-        }
-
-        if !dir_path.is_dir() {
-            return RequiredAction::NeedConfirm(format!(
-                "{name} doesn't exist, or not a directory."
-            ));
-        }
-
-        // TODO: check path can be UTF-8 (only source dir?)
-
-        RequiredAction::Ok
-    }
-
     fn profiles_to_store(&self) -> Vec<Profile> {
         let mut rtn: Vec<_> = self.profiles.values().cloned().collect();
 
@@ -151,6 +135,22 @@ impl ProfileService {
 
     pub fn backup(&mut self) -> Result<(), StoreError> {
         self.store.backup()
+    }
+
+    fn check_directory(name: &str, dir_path: &Path) -> RequiredAction {
+        if !dir_path.has_root() {
+            return RequiredAction::ShowError(format!("{name} is not an absolute path."));
+        }
+
+        if !dir_path.is_dir() {
+            return RequiredAction::NeedConfirm(format!(
+                "{name} doesn't exist, or not a directory."
+            ));
+        }
+
+        // TODO: check path can be UTF-8 (only source dir?)
+
+        RequiredAction::Ok
     }
 
     pub fn check_create_request(&self, request: ProfileCreateRequest) -> RequiredAction {

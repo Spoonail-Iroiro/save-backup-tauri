@@ -35,7 +35,7 @@ impl From<&Profile> for ProfileSummary {
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 pub struct ProfileCreateRequest {
     pub name: String,
-    pub source_dir: SourcePathBuf,
+    pub source_dir: SourcePathBuf, // REVISIT: validate in commands, to show validation errors to users?
     pub backup_root: PathBuf,
     pub restore_dir: PathBuf,
     pub backup_name_format: BackupNameFormatKind,
