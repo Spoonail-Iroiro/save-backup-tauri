@@ -68,8 +68,8 @@ mod tests {
     #[test]
     fn test_suggest_backup_name_format() {
         let dir_names = [
-            "Save__0001__202407291715",
-            "Save__0002__202508291715",
+            "Save__0001__20240729171530",
+            "Save__0002__20250829171530",
             "Save__0003",
         ];
 
@@ -90,8 +90,8 @@ mod tests {
     #[test]
     fn test_list_detected_backup_names() {
         let dir_names = [
-            "Save__0001__202407291715",
-            "Save__0002__202508291715",
+            "Save__0001__20240729171530",
+            "Save__0002__20250829171530",
             "Save__0003",
         ];
         let backup_names = list_detected_backup_names(&dir_names);
@@ -118,8 +118,8 @@ mod tests {
     #[test]
     fn test_list_backup_names() {
         let dir_names = [
-            "Save__0001__202407291715",
-            "Save__0002__202508291715",
+            "Save__0001__20240729171530",
+            "Save__0002__20250829171530",
             "Save__0003",
         ];
 
@@ -165,17 +165,17 @@ mod tests {
     #[test]
     fn test_detect_backup_name_method() {
         assert_eq!(
-            detect_backup_name_method("Save__0001__202407291715"),
+            detect_backup_name_method("Save__0001__20240729171530"),
             Some(BackupNameFormatKind::WithDate)
         );
 
         assert_eq!(
-            detect_backup_name_method("Save__0123__202407291715__my_memo"),
+            detect_backup_name_method("Save__0123__20240729171530__my_memo"),
             Some(BackupNameFormatKind::WithDate)
         );
 
         assert_eq!(
-            detect_backup_name_method("save_my_awesome_game__4080__195408010359"),
+            detect_backup_name_method("save_my_awesome_game__4080__19540801035959"),
             Some(BackupNameFormatKind::WithDate)
         );
 
@@ -190,6 +190,9 @@ mod tests {
         );
 
         assert_eq!(detect_backup_name_method("justafile"), None);
-        assert_eq!(detect_backup_name_method("Not__backup__202103011929"), None);
+        assert_eq!(
+            detect_backup_name_method("Not__backup__20210301192914"),
+            None
+        );
     }
 }

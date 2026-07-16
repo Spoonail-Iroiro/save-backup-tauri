@@ -81,3 +81,18 @@ impl FromStr for BackupNameWithTimestamp {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::core::BackupNameWithTimestamp;
+
+    // use super::*;
+
+    #[test]
+    fn test_format_roundtrip() {
+        let name = "Save__0001__20240729171530";
+        let bname: BackupNameWithTimestamp = name.parse().unwrap();
+
+        assert_eq!(bname.to_string(), name);
+    }
+}

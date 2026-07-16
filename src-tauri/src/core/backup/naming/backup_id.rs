@@ -29,7 +29,7 @@ impl TryFrom<usize> for BackupId {
 
 impl Display for BackupId {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!("0-padded 4-digit number")
+        write!(f, "{:0>4}", self.get())
         // write!(f, )
     }
 }

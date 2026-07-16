@@ -8,4 +8,6 @@ pub enum BackupNameError {
     ExceedIdLimit,
     #[error("Incorrect format: {0}")]
     IncorrectFormat(String),
+    #[error("An error occured during getting timestamp: {0}")]
+    TimestampError(String),
 }

@@ -22,10 +22,13 @@ impl Display for Timestamp {
 impl FromStr for Timestamp {
     type Err = BackupNameError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let len_cond = s.len() == 12;
+        let len_cond = s.len() == 14;
         let digit_cond = s.chars().all(|c| c.is_ascii_digit());
         if !(len_cond && digit_cond) {
-            return Err(BackupNameError::IncorrectFormat("Not a timestamp".into()));
+            return Err(BackupNameError::IncorrectFormat(format!(
+                "{} is not a timestamp",
+                s
+            )));
         }
 
         Ok(Timestamp(s.to_string()))
@@ -40,11 +43,11 @@ mod tests {
 
     #[test]
     fn test_to_from_str() -> Result<(), Box<dyn Error>> {
-        let ts = "202607150820".parse::<Timestamp>()?;
-        assert_eq!(ts, Timestamp("202607150820".into()));
-        assert_eq!(ts.to_string(), "202607150820");
+        let ts = "20260715082059".parse::<Timestamp>()?;
+        assert_eq!(ts, Timestamp("20260715082059".into()));
+        assert_eq!(ts.to_string(), "20260715082059");
 
-        let ts = "A10239223123".parse::<Timestamp>();
+        let ts = "A1023922312359".parse::<Timestamp>();
         match ts {
             Err(BackupNameError::IncorrectFormat(_)) => (),
             _ => panic!("The format is not a timestamp but no error occured"),
