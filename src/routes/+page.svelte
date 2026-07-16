@@ -22,7 +22,7 @@
   function goToNew() {
     goto(resolve(`/profiles/new`));
   }
-  // TODO: create an EDIT page reusing NEW page
+
   function goToEdit() {
     if (selected == null) return;
     goto(resolve(`/profiles/${selected.id}/edit`));

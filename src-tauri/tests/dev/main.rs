@@ -5,3 +5,4 @@
 // mod test_logging;
 // mod test_tempfile;
 // mod test_time;
+mod test_dev;

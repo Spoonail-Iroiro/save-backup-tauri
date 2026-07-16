@@ -1,4 +1,7 @@
-use std::path::PathBuf;
+use std::{
+    io::Write,
+    path::{Path, PathBuf},
+};
 
 use anyhow::Context;
 use serde::{Deserialize, Serialize};
@@ -8,7 +11,7 @@ use crate::{
         model::Profile,
         store::{ProfileStore, StoreError},
     },
-    core::fs_util::backup_file_rotate_dotone,
+    core::fs_util::{atomic_write, backup_file_rotate_dotone},
 };
 
 pub struct JsonProfileStore {
@@ -41,15 +44,19 @@ impl ProfileStore for JsonProfileStore {
             profiles: profiles.to_vec(),
         };
 
-        // FIXME: atomic write
-
         // REVISIT: make the related paths as custom error? (like .map_err(|e| WithPathError(e.into(), [&self.path])))
         let json = serde_json::to_string(&json)
             .with_context(|| format!("Error path: {}", &self.path.display()))
             .map_local_err(StoreError::Save)?;
-        std::fs::write(&self.path, json)
+
+        // REVISIT: .tmp file cleanup
+        atomic_write(&self.path, &json)
             .with_context(|| format!("Error path: {}", &self.path.display()))
             .map_local_err(StoreError::Save)?;
+
+        // std::fs::write(&self.path, json)
+        //     .with_context(|| format!("Error path: {}", &self.path.display()))
+        //     .map_local_err(StoreError::Save)?;
 
         Ok(())
     }

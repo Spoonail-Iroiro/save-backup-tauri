@@ -97,7 +97,6 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn Error + 'static>> {
     })?;
 
     Ok(())
-    // FIXME: returns ordinal error!
 }
 
 fn setup_internal(app: &mut tauri::App) -> anyhow::Result<()> {
