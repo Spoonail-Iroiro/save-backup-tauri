@@ -1,18 +1,10 @@
 use std::path::Path;
 
 use crate::core::{
-    fs_util::{get_child_dirnames, FSError, PathExt},
-    list::{self, create_new_backup_name_t},
-    BackupNameFormat, BackupNameFormatKind, BackupNameLegacy, BackupNameWithTimestamp,
+    fs_util::{get_child_dirnames, FSError},
+    list::{self},
+    BackupNameFormat,
 };
-
-/// Suggests auto-detected backup name method (format) for a backup root.
-///
-/// Returns the latest format if the root is empty.
-pub fn suggest_backup_name_format(backup_root: &Path) -> Result<BackupNameFormatKind, FSError> {
-    let names = get_child_dirnames(backup_root)?;
-    Ok(list::suggest_backup_name_format(&names))
-}
 
 pub fn list_backup_names<T>(backup_root: &Path) -> Result<Vec<T>, FSError>
 where

@@ -24,9 +24,11 @@ pub struct ProfileService {
 #[derive(Error, Debug)]
 pub enum ProfileServiceError {
     #[error("Profile id is not unique")]
-    UniqueIdError,
+    NotUniqueId,
+    #[error("No profile with id {0}")]
+    ProfileNotFound(Uuid),
     #[error("Unknown error occured: {0}")]
-    CommonError(String),
+    Common(String),
 }
 
 impl ErrorResponsible for ProfileServiceError {}
@@ -44,7 +46,7 @@ impl ProfileService {
         // Retry until adding created profile completed or raise an error (except for dup id, which should be retried)
         loop {
             match self.add(&profile) {
-                Err(ProfileServiceError::UniqueIdError) => {
+                Err(ProfileServiceError::NotUniqueId) => {
                     profile = Profile::new_with_new_id(profile);
                     continue;
                 }
@@ -59,7 +61,7 @@ impl ProfileService {
 
     pub fn add(&mut self, profile: &Profile) -> Result<(), ProfileServiceError> {
         if self.profiles.contains_key(&profile.id) {
-            return Err(ProfileServiceError::UniqueIdError);
+            return Err(ProfileServiceError::NotUniqueId);
         }
 
         self.profiles.insert(profile.id, profile.clone());
@@ -74,7 +76,7 @@ impl ProfileService {
     ) -> Result<(), ProfileServiceError> {
         let profile = self.profiles.get_mut(&id);
         let Some(profile) = profile else {
-            return Err(ProfileServiceError::CommonError(format!(
+            return Err(ProfileServiceError::Common(format!(
                 "No profile with id: {id}"
             )));
         };
@@ -88,8 +90,18 @@ impl ProfileService {
         self.profiles.get(&id)
     }
 
+    pub fn get_or_err(&self, id: Uuid) -> Result<&Profile, ProfileServiceError> {
+        self.get(id).ok_or(ProfileServiceError::ProfileNotFound(id))
+    }
+
     pub fn get_mut(&mut self, id: Uuid) -> Option<&mut Profile> {
         self.profiles.get_mut(&id)
+    }
+
+    pub fn get_mut_or_err(&mut self, id: Uuid) -> Result<&mut Profile, ProfileServiceError> {
+        self.profiles
+            .get_mut(&id)
+            .ok_or(ProfileServiceError::ProfileNotFound(id))
     }
 
     pub fn get_summaries(&self) -> Vec<ProfileSummary> {
@@ -208,7 +220,7 @@ mod tests {
 
         let result = loop {
             match service.add(&profile) {
-                Err(ProfileServiceError::UniqueIdError) => {
+                Err(ProfileServiceError::NotUniqueId) => {
                     profile = Profile::new_with_new_id(profile);
                     continue;
                 }

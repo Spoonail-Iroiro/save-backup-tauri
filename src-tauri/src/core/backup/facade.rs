@@ -1,15 +1,36 @@
-/// interface functions
-/// interface-ish features:
-///   - type-erased: Receives backup formats as enum (BackupNameFormatKind) and returns backup names as String.
-///     - Necessary validations are closed inside
+/// facade functions, a boundary between untyped-outside and typed-inside
+///
+/// In untyped outside, backup names are str and backup format is represented as enum (BackupNameFormatKind)
+/// But for inner core functions, they should become either of validated `impl BackupName` type objects.
+/// Here, that conversion will be performed (and shouldn't be located in the other places)
 use std::path::Path;
 
+use anyhow::Context;
+
 use crate::core::{
-    fs_util::{get_child_dirnames, FSError, PathExt},
-    list::{self, create_new_backup_name_t},
-    list_backup_names, BackupNameFormat, BackupNameFormatKind, BackupNameLegacy,
-    BackupNameWithTimestamp, CombinedError,
+    self,
+    fs_util::{self, PathExt},
+    list, BackupNameFormat, BackupNameFormatKind, BackupNameLegacy, BackupNameWithTimestamp,
+    CombinedError,
 };
+
+pub fn take_backup(
+    format: BackupNameFormatKind,
+    source: &Path,
+    backup_root: &Path,
+    backup_name: &str,
+) -> Result<(), CombinedError> {
+    match format {
+        BackupNameLegacy::KIND => {
+            let backup_name = backup_name.parse::<BackupNameLegacy>()?;
+            core::take_backup(source, backup_root, backup_name)
+        }
+        BackupNameWithTimestamp::KIND => {
+            let backup_name = backup_name.parse::<BackupNameWithTimestamp>()?;
+            core::take_backup(source, backup_root, backup_name)
+        }
+    }
+}
 
 pub fn create_new_backup_name(
     format: BackupNameFormatKind,
@@ -22,16 +43,49 @@ pub fn create_new_backup_name(
 
     match format {
         BackupNameLegacy::KIND => {
-            let existing_backup_names = list_backup_names::<BackupNameLegacy>(backup_root)?;
-            create_new_backup_name_t(&source_name, &existing_backup_names, memo)
+            let existing_backup_names = core::list_backup_names::<BackupNameLegacy>(backup_root)?;
+            core::create_new_backup_name_t(&source_name, &existing_backup_names, memo)
                 .map(|bname| bname.to_string())
-                .map_err(|e| e.into())
+                .context("Failed to create new backup name")
         }
         BackupNameWithTimestamp::KIND => {
-            let existing_backup_names = list_backup_names::<BackupNameWithTimestamp>(backup_root)?;
-            create_new_backup_name_t(&source_name, &existing_backup_names, memo)
+            let existing_backup_names =
+                core::list_backup_names::<BackupNameWithTimestamp>(backup_root)?;
+            core::create_new_backup_name_t(&source_name, &existing_backup_names, memo)
                 .map(|bname| bname.to_string())
-                .map_err(|e| e.into())
+                .context("Failed to create new backup name")
         }
     }
+}
+
+/// Suggests auto-detected backup name method (format) for a backup root.
+///
+/// Returns the latest format if the root is empty.
+pub fn suggest_backup_name_format_kind(
+    backup_root: &Path,
+) -> Result<BackupNameFormatKind, CombinedError> {
+    let names = fs_util::get_child_dirnames(backup_root)?;
+    Ok(list::suggest_backup_name_format(&names))
+}
+
+pub fn list_backup_names(
+    format: BackupNameFormatKind,
+    backup_root: &Path,
+) -> Result<Vec<String>, CombinedError> {
+    let rtn: Vec<String> = match format {
+        BackupNameFormatKind::WithDate => {
+            core::list_backup_names::<BackupNameWithTimestamp>(backup_root)?
+                .iter()
+                .map(|bname| bname.to_string())
+                .collect()
+        }
+        BackupNameFormatKind::Legacy => {
+            core::list_backup_names::<BackupNameLegacy>(backup_root)? //
+                .iter()
+                .map(|bname| bname.to_string())
+                .collect()
+        }
+    };
+
+    Ok(rtn)
 }

@@ -16,21 +16,24 @@ use crate::{
     dev::mock_profiles,
 };
 
-use super::commands::*;
+use super::commands;
 
 pub type SharedProfileService = Mutex<ProfileService>;
 
 pub fn collect_tauri_commands() -> tauri_specta::Builder<Wry> {
     tauri_specta::Builder::new().commands(collect_commands![
-        get_profile,
-        get_profile_summaries,
-        get_profile_as_update_request,
-        create_profile,
-        update_profile,
-        select_directory,
-        check_create_request,
-        update_last_used,
-        error_cmd_sample
+        commands::get_profile,
+        commands::get_profile_summaries,
+        commands::get_profile_as_update_request,
+        commands::check_create_request,
+        commands::create_profile,
+        commands::update_profile,
+        commands::update_last_used,
+        commands::select_directory,
+        commands::error_cmd_sample,
+        commands::list_backup_names,
+        commands::create_new_backup_name,
+        commands::take_backup,
     ])
 }
 

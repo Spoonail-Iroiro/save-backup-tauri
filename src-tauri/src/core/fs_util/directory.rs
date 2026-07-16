@@ -30,3 +30,13 @@ pub fn get_child_dirnames(root: &Path) -> Result<Vec<String>, FSError> {
 
     Ok(filenames)
 }
+
+/// Copy source directory to destination path, including its contents
+///
+/// `destination` must not exist and its parent must exist
+pub fn copy_tree(source: &Path, destination: &Path) -> Result<(), FSError> {
+    // FIXME: stub implementation
+    std::fs::create_dir(destination)
+        .map_err(|e| FSError::io(&[source.into(), destination.into()], e))?;
+    Ok(())
+}

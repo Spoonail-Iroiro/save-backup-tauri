@@ -27,6 +27,7 @@ pub trait BackupNameFormat: Display + FromStr {
 }
 
 /// Backup name unaware of its format
+#[derive(Debug, Clone, PartialEq)]
 pub enum BackupName {
     Legacy(BackupNameLegacy),
     WithTimestamp(BackupNameWithTimestamp),

@@ -11,8 +11,10 @@ use crate::{
         util::select_directory_utf8,
         ErrorResponse, RequiredAction, SharedProfileService,
     },
-    core::{list_backup_names, BackupNameFormatKind, BackupNameLegacy, BackupNameWithTimestamp},
+    core::facade,
 };
+
+type AppResult<T> = Result<T, ErrorResponse>;
 
 fn with_service_profile_mut<T>(
     app: &tauri::AppHandle,
@@ -31,7 +33,7 @@ fn with_service_profile<T>(app: &tauri::AppHandle, f: impl FnOnce(&ProfileServic
     f(&service)
 }
 
-fn log_error<T>(f: impl FnOnce() -> anyhow::Result<T>) -> Result<T, ErrorResponse> {
+fn log_error<T>(f: impl FnOnce() -> anyhow::Result<T>) -> AppResult<T> {
     f().inspect_err(|e| {
         error!("An error occured during executing an command:\n{:?}", e); //
     })
@@ -84,7 +86,7 @@ pub async fn check_create_request(
 pub async fn create_profile(
     app: tauri::AppHandle,
     request: ProfileCreateRequest,
-) -> Result<Uuid, ErrorResponse> {
+) -> AppResult<Uuid> {
     log_error(|| {
         with_service_profile_mut(&app, |service| {
             let create_result = service.create(request)?; //
@@ -100,7 +102,7 @@ pub async fn update_profile(
     app: tauri::AppHandle,
     id: Uuid,
     request: ProfileCreateRequest,
-) -> Result<(), ErrorResponse> {
+) -> AppResult<()> {
     log_error(|| {
         with_service_profile_mut(&app, |service| {
             service.update(id, request)?;
@@ -112,13 +114,12 @@ pub async fn update_profile(
 
 #[tauri::command]
 #[specta::specta]
-pub async fn update_last_used(app: tauri::AppHandle, id: Uuid) -> Result<(), ErrorResponse> {
+pub async fn update_last_used(app: tauri::AppHandle, id: Uuid) -> AppResult<()> {
     log_error(|| {
         with_service_profile_mut(&app, |service| {
-            let profile = service.get_mut(id).ok_or(anyhow::Error::msg(format!(
-                "Tried to update last used timestamp but no such a profile: {id}"
-            )))?;
-
+            let profile = service
+                .get_mut_or_err(id)
+                .context("Failed to update last used timestamp")?;
             profile.update_last_used();
 
             service.save()?;
@@ -130,77 +131,68 @@ pub async fn update_last_used(app: tauri::AppHandle, id: Uuid) -> Result<(), Err
 
 #[tauri::command]
 #[specta::specta]
-pub async fn select_directory(app: tauri::AppHandle) -> Result<Option<PathBuf>, ErrorResponse> {
+pub async fn select_directory(app: tauri::AppHandle) -> AppResult<Option<PathBuf>> {
     log_error(|| select_directory_utf8(app).map_err(Into::into))
 }
 
 #[tauri::command]
 #[specta::specta]
-pub async fn list_backup_names_in_profile(
-    app: tauri::AppHandle,
-    profile_id: Uuid,
-) -> Result<Vec<String>, ErrorResponse> {
+pub async fn list_backup_names(app: tauri::AppHandle, profile_id: Uuid) -> AppResult<Vec<String>> {
     log_error(|| {
         with_service_profile(&app, |service| {
             let profile = service
-                .get(profile_id)
-                .ok_or(anyhow!("Failed to list backup names"))?;
-
-            let rtn: Vec<String> = match &profile.name_method {
-                BackupNameFormatKind::WithDate => {
-                    list_backup_names::<BackupNameWithTimestamp>(&profile.destination_dir)
-                        .with_context(|| {
-                            format!(
-                                "Failed to access directory: {}",
-                                &profile.destination_dir.display()
-                            )
-                        })?
-                        .iter()
-                        .map(|bname| bname.to_string())
-                        .collect()
-                }
-                BackupNameFormatKind::Legacy => {
-                    list_backup_names::<BackupNameLegacy>(&profile.destination_dir)
-                        .with_context(|| {
-                            format!(
-                                "Failed to access directory: {}",
-                                &profile.destination_dir.display()
-                            )
-                        })?
-                        .iter()
-                        .map(|bname| bname.to_string())
-                        .collect()
-                }
-            };
-
-            Ok(rtn)
+                .get_or_err(profile_id)
+                .context("Failed to list backup names")?;
+            facade::list_backup_names(profile.name_method, &profile.destination_dir)
         })
     })
 }
 
 #[tauri::command]
 #[specta::specta]
-pub async fn get_new_backup_name(
+pub async fn create_new_backup_name(
     app: tauri::AppHandle,
     profile_id: Uuid,
-    tag: &str,
-) -> Result<(), ErrorResponse> {
-    todo!()
+    memo: Option<&str>,
+) -> AppResult<String> {
+    log_error(|| {
+        with_service_profile(&app, |service| {
+            let profile = service
+                .get_or_err(profile_id)
+                .context("Failed to get new backup names")?;
+
+            facade::create_new_backup_name(
+                profile.name_method,
+                &profile.source_dir,
+                &profile.destination_dir,
+                memo,
+            )
+        })
+    })
 }
 
 #[tauri::command]
 #[specta::specta]
-pub async fn take_backup(
-    app: tauri::AppHandle,
-    profile_id: Uuid,
-    name: &str,
-) -> Result<(), ErrorResponse> {
-    todo!()
+pub async fn take_backup(app: tauri::AppHandle, profile_id: Uuid, name: &str) -> AppResult<()> {
+    log_error(|| {
+        with_service_profile(&app, |service| {
+            let profile = service
+                .get(profile_id)
+                .ok_or(anyhow!("Failed to take a backup due to missing profile id"))?;
+
+            facade::take_backup(
+                profile.name_method,
+                &profile.source_dir,
+                &profile.destination_dir,
+                name,
+            )
+        })
+    })
 }
 
 #[tauri::command]
 #[specta::specta]
-pub async fn error_cmd_sample() -> Result<(), ErrorResponse> {
+pub async fn error_cmd_sample() -> AppResult<()> {
     log_error(|| {
         warn!("Testing command error...");
         error_test::error_cmd_internal()

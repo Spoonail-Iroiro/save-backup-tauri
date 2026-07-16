@@ -1,59 +1,30 @@
+/// Entrance functions to obtain typed backup names (impl BackupNameFormat)
+///
+/// Typed backup names are done validated and recognized for the format.
+/// Also, some functions may accept only typed backup names, so you might need to
+/// convert your names (like directory names under backup root) with these functions first.
 use crate::core::{
-    backup::naming::detect_backup_name_format, detect_backup_name_method, get_new_backup_id,
-    take_timestamp, BackupName, BackupNameError, BackupNameFormat, BackupNameFormatKind,
+    get_new_backup_id, take_timestamp, BackupName, BackupNameError, BackupNameFormat,
+    BackupNameFormatKind, BackupNameLegacy, BackupNameWithTimestamp,
 };
-
-pub fn create_new_backup_name_t<T>(
-    source_name: &str,
-    backup_names: &[T],
-    memo: Option<&str>,
-) -> Result<T, BackupNameError>
-where
-    T: BackupNameFormat,
-{
-    let next_index = get_new_backup_id(&backup_names)?;
-
-    let name = T::construct(
-        &source_name,
-        next_index,
-        take_timestamp(),
-        memo.map(|s| s.into()),
-    );
-
-    Ok(name)
-}
 
 /// Suggests auto-detected backup name method (format) for existing backups.
 ///
-/// Returns the latest format if passed `names` are empty.
+/// Returns the latest format if passed `backup_names` are empty.
 pub fn suggest_backup_name_format<S>(names: &[S]) -> BackupNameFormatKind
 where
     S: AsRef<str>,
 {
-    let formats = list_detected_backup_name_formats(names);
-    let contains_legacy = formats
+    let bnames = list_detected_backup_names(&names);
+    let contains_legacy = bnames
         .iter()
-        .any(|(format, _)| *format == BackupNameFormatKind::Legacy);
+        .any(|bname| bname.kind() == BackupNameFormatKind::Legacy);
 
     if contains_legacy {
         BackupNameFormatKind::Legacy
     } else {
         BackupNameFormatKind::WithDate
     }
-}
-
-pub fn list_detected_backup_name_formats<S>(names: &[S]) -> Vec<(BackupNameFormatKind, &str)>
-where
-    S: AsRef<str>,
-{
-    names
-        .iter()
-        .filter_map(|ch| {
-            let name = ch.as_ref();
-            let name_method = detect_backup_name_method(name)?;
-            Some((name_method, name))
-        })
-        .collect()
 }
 
 pub fn list_backup_names<T, S>(names: &[S]) -> Vec<T>
@@ -67,24 +38,26 @@ where
         .collect()
 }
 
-/// List backup names in `names` as **detected** BackupName-s.
-///
-/// They are detected formats because name itself can't fully determine the format.
-/// The result may surprise you - for example, if Legacy format has a timestamp memo, it will be interpreted as WithTimestamp
-/// by this function.
-///
-/// For regular situations, use `suggest_backup_name_format` to know which format should be used, and use list_backup_names<T>
-/// to perform listing.
-/// This function is for debugging, or just an example for `BackupName` use.
-pub fn list_backup_names_as_common<S>(names: &[S]) -> Result<Vec<BackupName>, BackupNameError>
+pub fn list_detected_backup_names<S>(names: &[S]) -> Vec<BackupName>
 where
     S: AsRef<str>,
 {
-    let rtn = names
+    names
         .iter()
-        .filter_map(|name| detect_backup_name_format(name.as_ref()))
-        .collect();
-    Ok(rtn)
+        .filter_map(|name| detect_backup_name(name.as_ref()))
+        .collect()
+}
+
+pub fn detect_backup_name(name: &str) -> Option<BackupName> {
+    if let Ok(bname) = name.parse::<BackupNameWithTimestamp>() {
+        return Some(BackupName::WithTimestamp(bname));
+    }
+
+    if let Ok(bname) = name.parse::<BackupNameLegacy>() {
+        return Some(BackupName::Legacy(bname));
+    }
+
+    None
 }
 
 #[cfg(test)]
@@ -116,25 +89,29 @@ mod tests {
     }
 
     #[test]
-    fn test_list_detected_backup_name_formats() {
+    fn test_list_detected_backup_names() {
         let dir_names = [
             "Save__0001__202407291715",
             "Save__0002__202508291715",
             "Save__0003",
         ];
+        let backup_names = list_detected_backup_names(&dir_names);
 
-        let result = list_detected_backup_name_formats(&dir_names);
-
-        assert_eq!(result[0], (BackupNameFormatKind::WithDate, dir_names[0]));
-        assert_eq!(result[1], (BackupNameFormatKind::WithDate, dir_names[1]));
-        assert_eq!(result[2], (BackupNameFormatKind::Legacy, dir_names[2]));
+        assert_eq!(
+            backup_names,
+            [
+                BackupName::WithTimestamp(dir_names[0].parse().unwrap()),
+                BackupName::WithTimestamp(dir_names[1].parse().unwrap()),
+                BackupName::Legacy(dir_names[2].parse().unwrap()),
+            ]
+        )
     }
 
     #[test]
-    fn test_list_detected_backup_name_formats_empty() {
+    fn test_list_detected_backup_names_empty() {
         let dir_names: [&str; 0] = [];
 
-        let result = list_detected_backup_name_formats(&dir_names);
+        let result = list_detected_backup_names(&dir_names);
 
         assert!(result.is_empty());
     }
@@ -177,5 +154,43 @@ mod tests {
         let backup_names_legacy: Vec<BackupNameLegacy> = list_backup_names(&dir_names);
 
         assert!(backup_names_legacy.is_empty());
+    }
+
+    // Helper function to test detect_backup_name for the only kind
+    fn detect_backup_name_method(name: &str) -> Option<BackupNameFormatKind> {
+        let result = detect_backup_name(name);
+        result.map(|bname| bname.kind())
+    }
+
+    // TODO: more comprehensive test for detect_backup_name?
+    #[test]
+    fn test_detect_backup_name_method() {
+        assert_eq!(
+            detect_backup_name_method("Save__0001__202407291715"),
+            Some(BackupNameFormatKind::WithDate)
+        );
+
+        assert_eq!(
+            detect_backup_name_method("Save__0123__202407291715__my_memo"),
+            Some(BackupNameFormatKind::WithDate)
+        );
+
+        assert_eq!(
+            detect_backup_name_method("save_my_awesome_game__4080__195408010359"),
+            Some(BackupNameFormatKind::WithDate)
+        );
+
+        assert_eq!(
+            detect_backup_name_method("Save__0123"),
+            Some(BackupNameFormatKind::Legacy)
+        );
+
+        assert_eq!(
+            detect_backup_name_method("Save__0101__my_memo"),
+            Some(BackupNameFormatKind::Legacy)
+        );
+
+        assert_eq!(detect_backup_name_method("justafile"), None);
+        assert_eq!(detect_backup_name_method("Not__backup__202103011929"), None);
     }
 }
