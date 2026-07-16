@@ -19,7 +19,7 @@ pub struct Profile {
     pub id: Uuid,
     pub name: String,
     pub source_dir: SourcePathBuf,
-    pub destination_dir: PathBuf,
+    pub backup_root: PathBuf,
     pub restore_dir: PathBuf,
     #[serde(with = "json_i64_compat")]
     #[specta(type = String)]
@@ -27,7 +27,7 @@ pub struct Profile {
     #[serde(with = "json_i64_compat")]
     #[specta(type = String)]
     pub last_used_at: i64,
-    pub name_method: BackupNameFormatKind, // For legacy backup folder compat
+    pub backup_name_format: BackupNameFormatKind, // For legacy backup folder compat
     pub backup_method: BackupMethod,
 }
 
@@ -42,9 +42,9 @@ impl Profile {
     pub fn new(
         name: &str,
         source_dir: SourcePathBuf,
-        destination_dir: PathBuf,
+        backup_root: PathBuf,
         restore_dir: PathBuf,
-        name_method: BackupNameFormatKind,
+        backup_name_format: BackupNameFormatKind,
         backup_method: BackupMethod,
     ) -> Self {
         let id = Uuid::new_v4();
@@ -53,11 +53,11 @@ impl Profile {
             id,
             name: name.to_owned(),
             source_dir,
-            destination_dir,
+            backup_root,
             restore_dir,
             created_at: get_millisec_now(),
             last_used_at: get_millisec_now(),
-            name_method,
+            backup_name_format,
             backup_method,
         }
     }
@@ -73,16 +73,16 @@ impl Profile {
         let ProfileCreateRequest {
             name,
             source_dir,
-            destination_dir,
+            backup_root,
             restore_dir,
-            name_method,
+            backup_name_format,
             backup_method: backup_option,
         } = request;
         self.name = name;
         self.source_dir = source_dir;
-        self.destination_dir = destination_dir;
+        self.backup_root = backup_root;
         self.restore_dir = restore_dir;
-        self.name_method = name_method;
+        self.backup_name_format = backup_name_format;
         self.backup_method = backup_option;
     }
 

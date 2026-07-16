@@ -159,13 +159,13 @@ impl ProfileService {
         }
 
         let source_result = Self::check_directory("Source directory", &request.source_dir.get());
-        let destination_result =
-            Self::check_directory("Destination directory", &request.destination_dir);
+        let backup_root_result =
+            Self::check_directory("Destination directory", &request.backup_root);
         let restore_result = Self::check_directory("Restore directory", &request.restore_dir);
 
         let mut confirm = String::new();
 
-        for result in [source_result, destination_result, restore_result] {
+        for result in [source_result, backup_root_result, restore_result] {
             match &result {
                 RequiredAction::ShowError(_) => return result,
                 RequiredAction::NeedConfirm(message) => {
@@ -268,11 +268,11 @@ mod tests {
                 id: profile.id,
                 name: "Bar".to_string(),
                 source_dir: PathBuf::from("C:\\bar\\src").try_into().unwrap(),
-                destination_dir: PathBuf::from("C:\\bar\\dst"),
+                backup_root: PathBuf::from("C:\\bar\\dst"),
                 restore_dir: PathBuf::from("C:\\bar\\restore"),
                 created_at: profile.created_at,
                 last_used_at: profile.last_used_at, // last used time is not update unless update explicitly
-                name_method: BackupNameFormatKind::Legacy,
+                backup_name_format: BackupNameFormatKind::Legacy,
                 backup_method: BackupMethod::Pattern {
                     includes: vec![],
                     excludes: vec![]

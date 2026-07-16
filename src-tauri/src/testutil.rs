@@ -37,7 +37,7 @@ pub fn fixed_uuid_profile(id: Uuid, name: &str, path_id: &str) -> Profile {
 pub fn simple_profile_create_request_factory(
     name: &str,
     path_id: &str,
-    name_method: BackupNameFormatKind,
+    backup_name_format: BackupNameFormatKind,
     backup_method: BackupMethod,
 ) -> ProfileCreateRequest {
     ProfileCreateRequest {
@@ -45,9 +45,9 @@ pub fn simple_profile_create_request_factory(
         source_dir: PathBuf::from(format!("C:\\{path_id}\\src"))
             .try_into()
             .unwrap(),
-        destination_dir: PathBuf::from(format!("C:\\{path_id}\\dst")),
+        backup_root: PathBuf::from(format!("C:\\{path_id}\\dst")),
         restore_dir: PathBuf::from(format!("C:\\{path_id}\\restore")),
-        name_method,
+        backup_name_format,
         backup_method,
     }
 }

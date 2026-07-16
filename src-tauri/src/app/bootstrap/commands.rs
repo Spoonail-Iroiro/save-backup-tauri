@@ -64,9 +64,9 @@ pub async fn get_profile_as_update_request(
         let req = ProfileCreateRequest {
             name: profile.name,
             source_dir: profile.source_dir,
-            destination_dir: profile.destination_dir,
+            backup_root: profile.backup_root,
             restore_dir: profile.restore_dir,
-            name_method: profile.name_method,
+            backup_name_format: profile.backup_name_format,
             backup_method: profile.backup_method,
         };
         Some(req)
@@ -150,7 +150,7 @@ pub async fn list_backup_names(app: tauri::AppHandle, profile_id: Uuid) -> AppRe
             let profile = service
                 .get_or_err(profile_id)
                 .context("Failed to list backup names")?;
-            facade::list_backup_names(profile.name_method, &profile.destination_dir)
+            facade::list_backup_names(profile.backup_name_format, &profile.backup_root)
         })
     })
 }
@@ -169,9 +169,9 @@ pub async fn create_new_backup_name(
                 .context("Failed to get new backup names")?;
 
             facade::create_new_backup_name(
-                profile.name_method,
+                profile.backup_name_format,
                 &profile.source_dir,
-                &profile.destination_dir,
+                &profile.backup_root,
                 memo,
             )
         })
@@ -192,9 +192,9 @@ pub async fn take_backup(
                 .context("Failed to take a backup")?;
 
             facade::take_backup(
-                profile.name_method,
+                profile.backup_name_format,
                 profile.source_dir.get(),
-                &profile.destination_dir,
+                &profile.backup_root,
                 backup_name,
             )
         })
@@ -216,7 +216,7 @@ pub async fn restore_from_backup(
 
             facade::restore_with_shelve(
                 &profile.source_dir,
-                &profile.destination_dir,
+                &profile.backup_root,
                 backup_name,
                 &profile.restore_dir,
                 consts::SHELVE_MAX,

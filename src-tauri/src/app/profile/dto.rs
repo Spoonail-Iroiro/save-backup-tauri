@@ -36,9 +36,9 @@ impl From<&Profile> for ProfileSummary {
 pub struct ProfileCreateRequest {
     pub name: String,
     pub source_dir: SourcePathBuf,
-    pub destination_dir: PathBuf,
+    pub backup_root: PathBuf,
     pub restore_dir: PathBuf,
-    pub name_method: BackupNameFormatKind,
+    pub backup_name_format: BackupNameFormatKind,
     pub backup_method: BackupMethod,
 }
 
@@ -47,9 +47,9 @@ impl From<ProfileCreateRequest> for Profile {
         Profile::new(
             &value.name,
             value.source_dir,
-            value.destination_dir,
+            value.backup_root,
             value.restore_dir,
-            value.name_method,
+            value.backup_name_format,
             value.backup_method,
         )
     }

@@ -156,42 +156,42 @@ mod tests {
     }
 
     // Helper function to test detect_backup_name for the only kind
-    fn detect_backup_name_method(name: &str) -> Option<BackupNameFormatKind> {
+    fn detect_backup_name_format_kind(name: &str) -> Option<BackupNameFormatKind> {
         let result = detect_backup_name(name);
         result.map(|bname| bname.kind())
     }
 
     // TODO: more comprehensive test for detect_backup_name?
     #[test]
-    fn test_detect_backup_name_method() {
+    fn test_detect_backup_name() {
         assert_eq!(
-            detect_backup_name_method("Save__0001__20240729171530"),
+            detect_backup_name_format_kind("Save__0001__20240729171530"),
             Some(BackupNameFormatKind::WithDate)
         );
 
         assert_eq!(
-            detect_backup_name_method("Save__0123__20240729171530__my_memo"),
+            detect_backup_name_format_kind("Save__0123__20240729171530__my_memo"),
             Some(BackupNameFormatKind::WithDate)
         );
 
         assert_eq!(
-            detect_backup_name_method("save_my_awesome_game__4080__19540801035959"),
+            detect_backup_name_format_kind("save_my_awesome_game__4080__19540801035959"),
             Some(BackupNameFormatKind::WithDate)
         );
 
         assert_eq!(
-            detect_backup_name_method("Save__0123"),
+            detect_backup_name_format_kind("Save__0123"),
             Some(BackupNameFormatKind::Legacy)
         );
 
         assert_eq!(
-            detect_backup_name_method("Save__0101__my_memo"),
+            detect_backup_name_format_kind("Save__0101__my_memo"),
             Some(BackupNameFormatKind::Legacy)
         );
 
-        assert_eq!(detect_backup_name_method("justafile"), None);
+        assert_eq!(detect_backup_name_format_kind("justafile"), None);
         assert_eq!(
-            detect_backup_name_method("Not__backup__20210301192914"),
+            detect_backup_name_format_kind("Not__backup__20210301192914"),
             None
         );
     }
