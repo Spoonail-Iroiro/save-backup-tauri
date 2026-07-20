@@ -25,7 +25,7 @@
 </script>
 
 <div>
-  <label for={id}>{label}</label>
+  <label for={id} class="muted">{label}</label>
   <div class="flex gap-form-button">
     <input type="text" name={id} {id} bind:value autocomplete="off" class="input" />
     <CommonButton {onclick}>Select</CommonButton>

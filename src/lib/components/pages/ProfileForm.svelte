@@ -74,14 +74,14 @@
   </div>
   <PaneTitle>{title}</PaneTitle>
   <div>
-    <label for="name">Name</label>
+    <label for="name" class="muted">Name</label>
     <input type="text" name="name" id="name" autocomplete="off" bind:value={name} class="input" />
   </div>
   <DirectorySelector id="source" label="Source" bind:value={source} {onError} />
   <DirectorySelector id="destination" label="Destination" bind:value={backupRoot} {onError} />
   <DirectorySelector id="restore" label="Restore" bind:value={restore} {onError} />
   <div class="flex flex-row gap-form-button justify-start items-baseline">
-    <label for="nameMethod">Name Method</label>
+    <label for="nameMethod" class="muted">Name Method</label>
     <select id="nameMethod" bind:value={backupNameFormat} class="select w-auto">
       {#each backupNameFormats as method (method)}
         <option value={method}>{method}</option>

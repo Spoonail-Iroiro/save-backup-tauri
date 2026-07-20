@@ -1,24 +1,30 @@
-.bg-layer0 {
-  background-color: light-dark(var(--color-surface-100), var(--color-surface-950));
-}
-.bg-layer1 {
-  background-color: light-dark(var(--color-surface-50), var(--color-surface-900));
-}
+@layer utilities {
+  .muted {
+    color: light-dark(var(--color-surface-800), var(--color-surface-200));
+  }
 
-.p-main-container {
-  @apply p-2.5;
-}
+  .bg-layer0 {
+    background-color: light-dark(var(--color-surface-100), var(--color-surface-950));
+  }
+  .bg-layer1 {
+    background-color: light-dark(var(--color-surface-50), var(--color-surface-900));
+  }
 
-.vgap-contents {
-  @apply gap-2;
-}
+  .p-main-container {
+    @apply p-2.5;
+  }
 
-.hgap-common {
-  @apply gap-2;
-}
+  .vgap-contents {
+    @apply gap-3;
+  }
 
-.gap-form-button {
-  @apply gap-1;
+  .hgap-common {
+    @apply gap-2;
+  }
+
+  .gap-form-button {
+    @apply gap-2;
+  }
 }
 
 [data-theme='cerberus'] {
