@@ -11,6 +11,7 @@
     type ProfileCreateRequest
   } from '$lib/types/bindings';
   import { onMount } from 'svelte';
+  import ScrollablePaneWithTitle from '../ScrollablePaneWithTitle.svelte';
 
   let { title, onSubmit, loadData = null, blockSubmit = false }: PropType = $props();
 
@@ -66,34 +67,49 @@
   }
 </script>
 
-<main class="bg-layer1 w-1/2 h-dvh p-main-container flex flex-col vgap-contents">
-  <div class="flex flex-row">
+<main class="bg-layer1 w-1/2 h-dvh flex flex-col">
+  <div class="flex flex-row p-main-container">
     <button class="btn btn-sm preset-outlined-error-500" onclick={() => goto(resolve('/'))}
       >Cancel (discard changes)</button
     >
   </div>
-  <PaneTitle>{title}</PaneTitle>
-  <div>
-    <label for="name" class="muted">Name</label>
-    <input type="text" name="name" id="name" autocomplete="off" bind:value={name} class="input" />
-  </div>
-  <DirectorySelector id="source" label="Source" bind:value={source} {onError} />
-  <DirectorySelector id="destination" label="Destination" bind:value={backupRoot} {onError} />
-  <DirectorySelector id="restore" label="Restore" bind:value={restore} {onError} />
-  <div class="flex flex-row gap-form-button justify-start items-baseline">
-    <label for="nameMethod" class="muted">Name Method</label>
-    <select id="nameMethod" bind:value={backupNameFormat} class="select w-auto">
-      {#each backupNameFormats as method (method)}
-        <option value={method}>{method}</option>
-      {/each}
-    </select>
-  </div>
-
-  <hr class="hr" />
-  <div class="flex flex-row justify-end hgap-common">
-    <CommonButton onclick={onSubmitLocal} disabled={blockSubmit}>OK</CommonButton>
-    <!-- <CommonButton>Cancel</CommonButton> -->
-  </div>
+  <div class="border-double border-b-4 border-surface-500"></div>
+  <!-- <div class="border-b border-surface-300-700"></div> -->
+  <!-- <hr class="hr" /> -->
+  <ScrollablePaneWithTitle class="flex-1">
+    {#snippet title()}
+      <PaneTitle>{title}</PaneTitle>
+    {/snippet}
+    <div class="flex flex-col vgap-contents p-main-container">
+      <div>
+        <label for="name" class="muted">Name</label>
+        <input
+          type="text"
+          name="name"
+          id="name"
+          autocomplete="off"
+          bind:value={name}
+          class="input"
+        />
+      </div>
+      <DirectorySelector id="source" label="Source" bind:value={source} {onError} />
+      <DirectorySelector id="backup_root" label="Backup Root" bind:value={backupRoot} {onError} />
+      <DirectorySelector id="restore" label="Restore" bind:value={restore} {onError} />
+      <div class="flex flex-row gap-form-button justify-start items-baseline">
+        <label for="nameMethod" class="muted">Name Method</label>
+        <select id="nameMethod" bind:value={backupNameFormat} class="select w-auto">
+          {#each backupNameFormats as method (method)}
+            <option value={method}>{method}</option>
+          {/each}
+        </select>
+      </div>
+      <hr class="hr" />
+      <div class="flex flex-row justify-end hgap-common">
+        <CommonButton onclick={onSubmitLocal} disabled={blockSubmit}>OK</CommonButton>
+        <!-- <CommonButton>Cancel</CommonButton> -->
+      </div>
+    </div>
+  </ScrollablePaneWithTitle>
   <MessageDialog bind:open={isDialogOpen} title="Error">{dialogMessage}</MessageDialog>
 </main>
 

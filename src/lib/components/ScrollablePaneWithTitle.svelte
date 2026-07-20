@@ -1,4 +1,9 @@
 <script lang="ts">
+  /**
+   * Scrollable pane with a title fixed at the top
+   *
+   * Height must be fixed (e.g. dvh, w-full or flex-1 with the paret fixed height) to make the scroll work properly
+   */
   import type { Snippet } from 'svelte';
 
   let { title, class: className, children }: PropType = $props();

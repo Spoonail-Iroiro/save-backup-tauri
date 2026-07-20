@@ -40,9 +40,15 @@
         }
       }
 
-      const result = await commands.updateProfile(data.profileId, request);
-      if (result.status === 'error') {
-        openMessageDialog(result.error.message);
+      const updateResult = await commands.updateProfile(data.profileId, request);
+      if (updateResult.status === 'error') {
+        openMessageDialog(updateResult.error.message);
+        return;
+      }
+
+      const updateLastUsedResult = await commands.updateLastUsed(data.profileId);
+      if (updateLastUsedResult.status === 'error') {
+        openMessageDialog(updateLastUsedResult.error.message);
         return;
       }
 
