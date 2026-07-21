@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use crate::{
     app::{
+        bootstrap::SharedConfigService,
         consts,
         profile::{Profile, ProfileCreateRequest, ProfileService, ProfileSummary},
         util::select_directory_utf8,
@@ -231,8 +232,11 @@ pub async fn restore_from_backup(
 #[specta::specta]
 pub async fn reveal_profile_dir(app: tauri::AppHandle) -> AppResult<()> {
     log_error(|| {
+        let state = app.state::<SharedConfigService>();
+        let config_service = state.lock().unwrap();
+
         app.opener()
-            .reveal_item_in_dir(app.path().app_data_dir()?)
+            .reveal_item_in_dir(config_service.profile_path())
             .context("Failed to reveal profile directory")
     })
 }
