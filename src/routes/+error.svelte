@@ -4,11 +4,12 @@
   import { page } from '$app/state';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
+  import ErrorIcon from '$lib/components/icons/ErrorIcon.svelte';
 </script>
 
 <AppShell>
   <main class="bg-layer1 min-w-3xs max-w-lg p-4 flex flex-col vgap-contents">
-    <h2 class="text-xl font-bold">Error</h2>
+    <h2 class="text-xl font-bold"><ErrorIcon /> Error</h2>
     <p>
       {page.error?.message}
     </p>

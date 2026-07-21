@@ -5,6 +5,7 @@
   import CommonButton from '$lib/components/CommonButton.svelte';
   import LightSwitch from '$lib/components/LightSwitch.svelte';
   import { commands, type ProfileSummary } from '$lib/types/bindings';
+  import CircleArrowRight from '@lucide/svelte/icons/circle-arrow-right';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -58,7 +59,9 @@
     <div
       class="bg-layer1 flex-1/3 min-w-3xs max-h-dvh p-main-container flex flex-col vgap-contents"
     >
-      <p><CommonButton onclick={goToBackups} size="btn-lg">Go→</CommonButton></p>
+      <p>
+        <CommonButton onclick={goToBackups} size="btn-lg"><CircleArrowRight />Go</CommonButton>
+      </p>
       <p><CommonButton onclick={goToEdit}>Edit</CommonButton></p>
       <hr class="hr" />
       <p><CommonButton onclick={goToNew}>New</CommonButton></p>
