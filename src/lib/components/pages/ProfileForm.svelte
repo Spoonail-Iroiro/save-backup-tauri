@@ -11,9 +11,10 @@
     type ProfileCreateRequest
   } from '$lib/types/bindings';
   import { onMount } from 'svelte';
+  import ErrorIcon from '../icons/ErrorIcon.svelte';
   import ScrollablePaneWithTitle from '../ScrollablePaneWithTitle.svelte';
 
-  let { title, onSubmit, loadData = null, blockSubmit = false }: PropType = $props();
+  let { title: pageTitle, onSubmit, loadData = null, blockSubmit = false }: PropType = $props();
 
   type PropType = {
     title: string;
@@ -78,7 +79,7 @@
   <!-- <hr class="hr" /> -->
   <ScrollablePaneWithTitle class="flex-1">
     {#snippet title()}
-      <PaneTitle>{title}</PaneTitle>
+      <PaneTitle>{pageTitle}</PaneTitle>
     {/snippet}
     <div class="flex flex-col vgap-contents p-main-container">
       <div>
@@ -110,7 +111,12 @@
       </div>
     </div>
   </ScrollablePaneWithTitle>
-  <MessageDialog bind:open={isDialogOpen} title="Error">{dialogMessage}</MessageDialog>
+  <MessageDialog bind:open={isDialogOpen}>
+    {#snippet title()}
+      <ErrorIcon /> Error
+    {/snippet}
+    {dialogMessage}</MessageDialog
+  >
 </main>
 
 <style>

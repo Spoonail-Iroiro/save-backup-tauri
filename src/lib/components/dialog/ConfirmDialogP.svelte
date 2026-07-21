@@ -1,4 +1,5 @@
 <script lang="ts">
+  import QIcon from '@lucide/svelte/icons/circle-question-mark';
   import type { ButtonIdType, ConfirmDialogProvider } from './ConfirmDialogProvider.svelte';
   import DialogBase, { type ButtonSpec } from './DialogBase.svelte';
   let { provider }: PropType = $props();
@@ -20,9 +21,9 @@
   ];
 </script>
 
-<DialogBase
-  bind:open={provider.isOpened}
-  {buttons}
-  title={provider.title}
-  onAnswer={(bt) => provider.onAnswer(bt)}>{provider.description}</DialogBase
->
+<DialogBase bind:open={provider.isOpened} {buttons} onAnswer={(bt) => provider.onAnswer(bt)}>
+  {#snippet title()}
+    <QIcon class="inline" /> {provider.title}
+  {/snippet}
+  {provider.description}
+</DialogBase>

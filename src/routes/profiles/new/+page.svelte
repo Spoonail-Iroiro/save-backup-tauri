@@ -5,6 +5,7 @@
   import ConfirmDialogP from '$lib/components/dialog/ConfirmDialogP.svelte';
   import { ConfirmDialogProvider } from '$lib/components/dialog/ConfirmDialogProvider.svelte';
   import MessageDialog from '$lib/components/dialog/MessageDialog.svelte';
+  import ErrorIcon from '$lib/components/icons/ErrorIcon.svelte';
   import ProfileForm from '$lib/components/pages/ProfileForm.svelte';
   import { commands, type ProfileCreateRequest } from '$lib/types/bindings';
 
@@ -52,6 +53,11 @@
 
 <AppShell>
   <ProfileForm title="New Profile" onSubmit={onCreate} blockSubmit={processing} />
-  <MessageDialog bind:open={isDialogOpen} title="Error">{dialogMessage}</MessageDialog>
+  <MessageDialog bind:open={isDialogOpen}>
+    {#snippet title()}
+      <ErrorIcon /> Error
+    {/snippet}
+    {dialogMessage}</MessageDialog
+  >
   <ConfirmDialogP provider={confirmDialogProvider} />
 </AppShell>

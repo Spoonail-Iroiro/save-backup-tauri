@@ -6,7 +6,7 @@
     isDefault?: boolean;
   };
   export type PropType<T> = {
-    title: string;
+    title: Snippet;
     buttons: ButtonSpec<T>[];
     onAnswer: (buttonId: T) => void;
     // bindable
@@ -75,7 +75,7 @@
         class="bg-layer1 min-w-3xs max-w-lg p-4 flex flex-col gap-4 shadow-md {className}"
       >
         <div class="flex flex-col vgap-contents">
-          <Dialog.Title class="text-xl font-bold">{title}</Dialog.Title>
+          <Dialog.Title class="text-xl font-bold">{@render title()}</Dialog.Title>
           <Dialog.Description class="whitespace-pre-line">{@render children()}</Dialog.Description>
         </div>
         <footer class="flex flex-row justify-end gap-2">
