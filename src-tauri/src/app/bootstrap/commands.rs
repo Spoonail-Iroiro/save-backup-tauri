@@ -45,18 +45,21 @@ fn log_error<T>(f: impl FnOnce() -> anyhow::Result<T>) -> AppResult<T> {
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn get_profile_summaries(app: tauri::AppHandle) -> Vec<ProfileSummary> {
     with_service_profile(&app, |service| service.get_summaries())
 }
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn get_profile(app: tauri::AppHandle, id: Uuid) -> Option<Profile> {
     with_service_profile(&app, |service| service.get(id).cloned())
 }
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn get_profile_as_update_request(
     app: tauri::AppHandle,
     id: Uuid,
@@ -77,6 +80,7 @@ pub async fn get_profile_as_update_request(
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn check_create_request(
     app: tauri::AppHandle,
     request: ProfileCreateRequest,
@@ -86,6 +90,7 @@ pub async fn check_create_request(
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn create_profile(
     app: tauri::AppHandle,
     request: ProfileCreateRequest,
@@ -101,6 +106,7 @@ pub async fn create_profile(
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn update_profile(
     app: tauri::AppHandle,
     id: Uuid,
@@ -117,6 +123,7 @@ pub async fn update_profile(
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn update_last_used(app: tauri::AppHandle, id: Uuid) -> AppResult<()> {
     log_error(|| {
         with_service_profile_mut(&app, |service| {
@@ -134,12 +141,14 @@ pub async fn update_last_used(app: tauri::AppHandle, id: Uuid) -> AppResult<()> 
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn select_directory(app: tauri::AppHandle) -> AppResult<Option<PathBuf>> {
     log_error(|| select_directory_utf8(app).map_err(Into::into))
 }
 
 #[tauri::command]
 #[specta::specta]
+#[instrument]
 pub async fn suggest_backup_name_format(backup_root: &Path) -> AppResult<BackupNameFormatKind> {
     log_error(|| facade::suggest_backup_name_format_kind(backup_root))
 }
@@ -160,6 +169,7 @@ pub async fn list_backup_names(app: tauri::AppHandle, profile_id: Uuid) -> AppRe
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn create_new_backup_name(
     app: tauri::AppHandle,
     profile_id: Uuid,
@@ -183,6 +193,7 @@ pub async fn create_new_backup_name(
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn take_backup(
     app: tauri::AppHandle,
     profile_id: Uuid,
@@ -206,6 +217,7 @@ pub async fn take_backup(
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn restore_from_backup(
     app: tauri::AppHandle,
     profile_id: Uuid,
@@ -230,6 +242,7 @@ pub async fn restore_from_backup(
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
 pub async fn reveal_profile_dir(app: tauri::AppHandle) -> AppResult<()> {
     log_error(|| {
         let state = app.state::<SharedConfigService>();
@@ -243,6 +256,7 @@ pub async fn reveal_profile_dir(app: tauri::AppHandle) -> AppResult<()> {
 
 #[tauri::command]
 #[specta::specta]
+#[instrument]
 pub async fn error_cmd_sample() -> AppResult<()> {
     log_error(|| {
         warn!("Testing command error...");
