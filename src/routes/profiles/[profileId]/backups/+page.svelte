@@ -3,12 +3,17 @@
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
-  import { getBackups } from '$lib/mock/mock-data';
+  import PaneTitle from '$lib/components/PaneTitle.svelte';
+  import ScrollablePaneWithTitle from '$lib/components/ScrollablePaneWithTitle.svelte';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
 
-  const backups = getBackups(30);
+  let backups = $derived(
+    data.backupNames.map((b) => ({
+      name: b
+    }))
+  );
 
   let selected: { name: string } | null = $state(null);
 
@@ -32,12 +37,16 @@
       </table>
     </div>
     <!-- Right pane -->
-    <div class="flex-1/2 max-h-dvh p-main-container bg-layer1 flex flex-col vgap-contents">
-      <h2 class="h3">{data.profileId}</h2>
-      <p>
-        <CommonButton onclick={() => goto(resolve('/'))}>Back to home</CommonButton>
-      </p>
-    </div>
+    <ScrollablePaneWithTitle class="flex-1/2 h-dvh bg-layer1">
+      {#snippet title()}
+        <PaneTitle>{data.profile?.name}</PaneTitle>
+      {/snippet}
+      <div class="flex flex-col p-main-container vgap-contents">
+        <p>
+          <CommonButton onclick={() => goto(resolve('/'))}>Back to home</CommonButton>
+        </p>
+      </div>
+    </ScrollablePaneWithTitle>
   </main>
 </AppShell>
 

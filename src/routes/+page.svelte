@@ -3,7 +3,7 @@
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
-  import type { ProfileSummary } from '$lib/types/bindings';
+  import { commands, type ProfileSummary } from '$lib/types/bindings';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -26,6 +26,14 @@
   function goToEdit() {
     if (selected == null) return;
     goto(resolve(`/profiles/${selected.id}/edit`));
+  }
+
+  async function revealProfileDir() {
+    const result = await commands.revealProfileDir();
+    if (result.status === 'error') {
+      // FIXME: show dialog
+      console.error(result.error.message);
+    }
   }
 </script>
 
@@ -53,6 +61,8 @@
       <p><CommonButton onclick={goToEdit}>Edit</CommonButton></p>
       <hr class="hr" />
       <p><CommonButton onclick={goToNew}>New</CommonButton></p>
+      <hr class="hr" />
+      <p><CommonButton onclick={revealProfileDir}>Open profile directory</CommonButton></p>
 
       <a href={resolve('/playground')}>Test</a>
     </div>

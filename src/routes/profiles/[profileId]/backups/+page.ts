@@ -1,6 +1,29 @@
+import { commands } from '$lib/types/bindings';
+import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
-export const load: PageLoad = ({ params }) => {
+
+async function getBackupNames(profileId: string) {
+  const result = await commands.listBackupNames(profileId);
+
+  if (result.status === 'error') {
+    throw error(404, result.error.message);
+  }
+
+  return result.data;
+}
+
+export const load: PageLoad = async ({ params }) => {
+  const profile = await commands.getProfile(params.profileId);
+
+  const backupNames = await getBackupNames(params.profileId);
+
+  const result = await commands.updateLastUsed(params.profileId);
+  if (result.status === 'error') {
+    throw error(404, result.error.message);
+  }
+
   return {
-    profileId: params.profileId
+    profile,
+    backupNames
   };
 };

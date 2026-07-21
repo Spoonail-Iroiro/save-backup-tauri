@@ -2,7 +2,8 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Context;
 use tauri::Manager;
-use tracing::{error, warn};
+use tauri_plugin_opener::OpenerExt;
+use tracing::{error, instrument, warn};
 use uuid::Uuid;
 
 use crate::{
@@ -144,6 +145,7 @@ pub async fn suggest_backup_name_format(backup_root: &Path) -> AppResult<BackupN
 
 #[tauri::command]
 #[specta::specta]
+#[instrument]
 pub async fn list_backup_names(app: tauri::AppHandle, profile_id: Uuid) -> AppResult<Vec<String>> {
     log_error(|| {
         with_service_profile(&app, |service| {
@@ -222,6 +224,16 @@ pub async fn restore_from_backup(
                 consts::SHELVE_MAX,
             )
         })
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn reveal_profile_dir(app: tauri::AppHandle) -> AppResult<()> {
+    log_error(|| {
+        app.opener()
+            .reveal_item_in_dir(app.path().app_data_dir()?)
+            .context("Failed to reveal profile directory")
     })
 }
 
