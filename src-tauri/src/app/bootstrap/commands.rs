@@ -146,7 +146,7 @@ pub async fn suggest_backup_name_format(backup_root: &Path) -> AppResult<BackupN
 
 #[tauri::command]
 #[specta::specta]
-#[instrument]
+#[instrument(skip(app))]
 pub async fn list_backup_names(app: tauri::AppHandle, profile_id: Uuid) -> AppResult<Vec<String>> {
     log_error(|| {
         with_service_profile(&app, |service| {
