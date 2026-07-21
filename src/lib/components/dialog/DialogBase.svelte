@@ -72,7 +72,7 @@
     <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/60" />
     <Dialog.Positioner class="fixed inset-0 z-50 flex justify-center items-center">
       <Dialog.Content
-        class="bg-surface-100-900 min-w-3xs max-w-lg p-4 flex flex-col gap-4 shadow-md {className}"
+        class="bg-layer1 min-w-3xs max-w-lg p-4 flex flex-col gap-4 shadow-md {className}"
       >
         <div class="flex flex-col vgap-contents">
           <Dialog.Title class="text-xl font-bold">{title}</Dialog.Title>

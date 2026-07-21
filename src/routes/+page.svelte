@@ -3,6 +3,7 @@
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
+  import LightSwitch from '$lib/components/LightSwitch.svelte';
   import { commands, type ProfileSummary } from '$lib/types/bindings';
   import type { PageProps } from './$types';
 
@@ -44,7 +45,7 @@
     <!-- Left pane -->
     <div class="flex-2/3 max-h-dvh p-main-container table-wrap scrollbar-gutter-stable">
       <table class="table">
-        <tbody class="[&>tr]:hover:bg-surface-100-900 [&>tr.sel]:bg-surface-200-800">
+        <tbody class="[&>tr]:hover:bg-surface-950-50/5 [&>tr.sel]:bg-surface-950-50/10">
           {#each data.summaries as p (p.id)}
             <tr onclick={() => onRowClick(p)} class={[{ sel: p.id === selected?.id }]}>
               <td>{p.name}</td>
@@ -63,8 +64,11 @@
       <p><CommonButton onclick={goToNew}>New</CommonButton></p>
       <hr class="hr" />
       <p><CommonButton onclick={revealProfileDir}>Open profile directory</CommonButton></p>
-
       <a href={resolve('/playground')}>Test</a>
+      <div class="flex-1"></div>
+      <p>
+        <LightSwitch />
+      </p>
     </div>
   </main>
 </AppShell>

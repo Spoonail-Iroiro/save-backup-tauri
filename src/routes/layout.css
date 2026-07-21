@@ -5,4 +5,6 @@
 @import '@skeletonlabs/skeleton-svelte';
 @import '@skeletonlabs/skeleton/themes/cerberus';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @import './custom.css';
