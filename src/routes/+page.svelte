@@ -12,6 +12,14 @@
 
   let selected: ProfileSummary | null = $state(null);
 
+  $effect(() => {
+    if (data.summaries.length > 0) {
+      selected = data.summaries[0];
+    } else {
+      selected = null;
+    }
+  });
+
   function onRowClick(profile: ProfileSummary) {
     selected = profile;
   }
