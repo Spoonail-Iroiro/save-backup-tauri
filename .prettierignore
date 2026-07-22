@@ -9,4 +9,5 @@ bun.lockb
 /static/
 
 /src-tauri/target/
+/src/lib/types/bindings.ts
 

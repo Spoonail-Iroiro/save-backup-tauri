@@ -33,7 +33,7 @@
 
 <AppShell>
   {#if contentLayout === 'default'}
-    <main class="bg-layer1 w-1/2 h-dvh p-main-container flex flex-col vgap-contents">
+    <main class="bg-layer1 p-main-container vgap-contents flex h-dvh w-1/2 flex-col">
       <DialogBase {title} bind:open {buttons} onAnswer={(bt) => (answer = bt)}
         >Confirm dialog</DialogBase
       >
@@ -44,38 +44,38 @@
       <a href="https://v2.tauri.app/plugin/dialog/" target="_blank">Some tauri page (blank)</a>
     </main>
   {:else if contentLayout === 'pattern1'}
-    <div class="w-1/2 h-dvh overflow-y-scroll">
-      <header class="bg-layer1 p-main-container border-b border-surface-500 sticky top-0">
+    <div class="h-dvh w-1/2 overflow-y-scroll">
+      <header class="bg-layer1 p-main-container sticky top-0 border-b border-surface-500">
         <PaneTitle>[VintageStory2024] Backups</PaneTitle>
       </header>
-      <main class="bg-layer1 p-main-container flex flex-col vgap-contents">
+      <main class="bg-layer1 p-main-container vgap-contents flex flex-col">
         {@render longContent()}
       </main>
     </div>
   {:else if contentLayout === 'pattern2'}
-    <div class="w-1/2 h-dvh flex flex-col bg-layer1">
+    <div class="bg-layer1 flex h-dvh w-1/2 flex-col">
       <header class="p-main-container border-b border-surface-500">
         <PaneTitle>[VintageStory2024] Backups</PaneTitle>
       </header>
       <div class="flex-1 overflow-y-auto">
-        <main class=" p-main-container flex flex-col vgap-contents">
+        <main class=" p-main-container vgap-contents flex flex-col">
           {@render longContent()}
         </main>
       </div>
     </div>
   {:else if contentLayout === 'pattern3'}
-    <ScrollablePaneWithTitle class="w-1/2 h-dvh bg-layer1">
+    <ScrollablePaneWithTitle class="bg-layer1 h-dvh w-1/2">
       {#snippet title()}
         <PaneTitle>[VintageStory2024] Backups</PaneTitle>
       {/snippet}
 
-      <main class="p-main-container flex flex-col vgap-contents">
+      <main class="p-main-container vgap-contents flex flex-col">
         {@render longContent()}
       </main>
     </ScrollablePaneWithTitle>
   {/if}
   <aside
-    class="bg-layer1 h-dvh p-main-container flex flex-col vgap-contents border-l border-surface-500"
+    class="bg-layer1 p-main-container vgap-contents flex h-dvh flex-col border-l border-surface-500"
   >
     <select bind:value={contentLayout} class="select">
       <option value="default">default</option>
@@ -88,7 +88,7 @@
 
 {#snippet longContent()}
   <h3 class="h5">Backup</h3>
-  <div class="flex flex-row hgap-common">
+  <div class="hgap-common flex flex-row">
     <label for="savetag" class="shrink-0">Save tag</label>
     <input type="text" id="savetag" class="input" />
   </div>

@@ -8,7 +8,7 @@
 </script>
 
 <AppShell>
-  <main class="bg-layer1 min-w-3xs max-w-lg p-4 flex flex-col vgap-contents">
+  <main class="bg-layer1 vgap-contents flex max-w-lg min-w-3xs flex-col p-4">
     <h2 class="text-xl font-bold"><ErrorIcon /> Error</h2>
     <p>
       {page.error?.message}
@@ -16,7 +16,7 @@
     <p class="text-surface-950-50/30">
       status code: {page.status}
     </p>
-    <div class="flex flex-row justify-end gap-form-button">
+    <div class="gap-form-button flex flex-row justify-end">
       <CommonButton onclick={() => goto(resolve('/'))}>Back to Home</CommonButton>
     </div>
   </main>

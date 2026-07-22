@@ -42,9 +42,9 @@
 <!-- Page content -->
 
 <AppShell>
-  <main class="w-full h-dvh flex flex-row">
+  <main class="flex h-dvh w-full flex-row">
     <!-- Left pane -->
-    <div class="flex-2/3 max-h-dvh p-main-container table-wrap scrollbar-gutter-stable">
+    <div class="p-main-container max-h-dvh table-wrap flex-2/3 scrollbar-gutter-stable">
       <table class="table">
         <tbody class="[&>tr]:hover:bg-surface-950-50/5 [&>tr.sel]:bg-surface-950-50/10">
           {#each data.summaries as p (p.id)}
@@ -57,7 +57,7 @@
     </div>
     <!-- Right pane -->
     <div
-      class="bg-layer1 flex-1/3 min-w-3xs max-h-dvh p-main-container flex flex-col vgap-contents"
+      class="bg-layer1 p-main-container vgap-contents flex max-h-dvh min-w-3xs flex-1/3 flex-col"
     >
       <p>
         <CommonButton onclick={goToBackups} size="btn-lg"><CircleArrowRight />Go</CommonButton>

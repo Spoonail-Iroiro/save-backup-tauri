@@ -23,9 +23,9 @@
 </script>
 
 <AppShell>
-  <main class="w-full h-dvh flex flex-row">
+  <main class="flex h-dvh w-full flex-row">
     <!-- Left pane -->
-    <div class="flex-1/2 max-h-dvh p-main-container table-wrap scrollbar-gutter-stable">
+    <div class="p-main-container max-h-dvh table-wrap flex-1/2 scrollbar-gutter-stable">
       <table class="table text-xs">
         <tbody class="[&>tr]:hover:bg-surface-100-900 [&>tr.sel]:bg-surface-200-800">
           {#each backups as b (b.name)}
@@ -37,11 +37,11 @@
       </table>
     </div>
     <!-- Right pane -->
-    <ScrollablePaneWithTitle class="flex-1/2 h-dvh bg-layer1">
+    <ScrollablePaneWithTitle class="bg-layer1 h-dvh flex-1/2">
       {#snippet title()}
         <PaneTitle>{data.profile?.name}</PaneTitle>
       {/snippet}
-      <div class="flex flex-col p-main-container vgap-contents">
+      <div class="p-main-container vgap-contents flex flex-col">
         <p>
           <CommonButton onclick={() => goto(resolve('/'))}>Back to home</CommonButton>
         </p>
