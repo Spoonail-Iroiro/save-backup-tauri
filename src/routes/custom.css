@@ -1,3 +1,11 @@
+.input {
+  background-color: light-dark(var(--input-bg-light), var(--input-bg-dark));
+}
+
+.select {
+  background-color: light-dark(var(--input-bg-light), var(--input-bg-dark));
+}
+
 @layer utilities {
   .muted {
     color: light-dark(var(--color-surface-800), var(--color-surface-200));
@@ -28,9 +36,10 @@
 }
 
 [data-theme='cerberus'] {
-  /* --spacing: 0.22rem;
-	--radius-container: 0.375rem;
-	--typo-heading--font-weight: bolder; */
+  /* Custom input background colors */
+  --input-bg-light: color-mix(in oklab, var(--color-surface-950) 10%, transparent);
+  --input-bg-dark: color-mix(in oklab, var(--color-surface-950) 30%, transparent);
+
   --spacing: 0.22rem;
 
   --radius-base: 0.25rem;
