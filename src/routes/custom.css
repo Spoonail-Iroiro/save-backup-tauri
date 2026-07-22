@@ -30,7 +30,7 @@
 [data-theme='cerberus'] {
   /* --spacing: 0.22rem;
 	--radius-container: 0.375rem;
-	--heading-font-weight: bolder; */
+	--typo-heading--font-weight: bolder; */
   --spacing: 0.22rem;
 
   --color-primary-50: oklch(97.67% 0.02 213.33deg);
