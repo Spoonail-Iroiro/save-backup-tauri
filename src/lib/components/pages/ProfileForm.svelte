@@ -68,20 +68,20 @@
   }
 </script>
 
-<main class="bg-layer1 w-1/2 h-dvh flex flex-col">
-  <div class="flex flex-row p-main-container">
-    <button class="btn btn-sm preset-outlined-error-500" onclick={() => goto(resolve('/'))}
+<main class="bg-layer1 flex h-dvh w-1/2 flex-col">
+  <div class="p-main-container flex flex-row">
+    <button class="btn preset-outlined-error-500 btn-sm" onclick={() => goto(resolve('/'))}
       >Cancel (discard changes)</button
     >
   </div>
-  <div class="border-double border-b-4 border-surface-500"></div>
+  <div class="border-b-4 border-double border-surface-500"></div>
   <!-- <div class="border-b border-surface-300-700"></div> -->
   <!-- <hr class="hr" /> -->
   <ScrollablePaneWithTitle class="flex-1">
     {#snippet title()}
       <PaneTitle>{pageTitle}</PaneTitle>
     {/snippet}
-    <div class="flex flex-col vgap-contents p-main-container">
+    <div class="vgap-contents p-main-container flex flex-col">
       <div>
         <label for="name" class="muted">Name</label>
         <input
@@ -96,7 +96,7 @@
       <DirectorySelector id="source" label="Source" bind:value={source} {onError} />
       <DirectorySelector id="backup_root" label="Backup Root" bind:value={backupRoot} {onError} />
       <DirectorySelector id="restore" label="Restore" bind:value={restore} {onError} />
-      <div class="flex flex-row gap-form-button justify-start items-baseline">
+      <div class="gap-form-button flex flex-row items-baseline justify-start">
         <label for="nameMethod" class="muted">Name Method</label>
         <select id="nameMethod" bind:value={backupNameFormat} class="select w-auto">
           {#each backupNameFormats as method (method)}
@@ -105,7 +105,7 @@
         </select>
       </div>
       <hr class="hr" />
-      <div class="flex flex-row justify-end hgap-common">
+      <div class="hgap-common flex flex-row justify-end">
         <CommonButton onclick={onSubmitLocal} disabled={blockSubmit}>OK</CommonButton>
         <!-- <CommonButton>Cancel</CommonButton> -->
       </div>
