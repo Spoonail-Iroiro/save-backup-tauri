@@ -12,7 +12,7 @@
   }
 </script>
 
-<button class="btn-icon btn-icon-base preset-outlined-surface-500" {onclick}>
+<button class="btn-icon preset-outlined-surface-500 btn-icon-lg" {onclick}>
   {#if mode.current === 'light'}
     <Sun />
   {:else}
