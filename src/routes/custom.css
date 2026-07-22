@@ -33,6 +33,9 @@
 	--typo-heading--font-weight: bolder; */
   --spacing: 0.22rem;
 
+  --radius-base: 0.25rem;
+  --radius-container: 0.25rem;
+
   --color-primary-50: oklch(97.67% 0.02 213.33deg);
   --color-primary-100: oklch(90.29% 0.02 225.69deg);
   --color-primary-200: oklch(82.88% 0.02 230.57deg);
