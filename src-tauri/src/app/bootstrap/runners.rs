@@ -6,16 +6,13 @@ use tauri::{Manager, Wry};
 use tauri_specta::collect_commands;
 use tracing::{debug, error};
 
-use crate::{
-    app::{
-        bootstrap::setup_log,
-        config::ConfigService,
-        profile::{
-            store::{JsonProfileStore, MemoryProfileStore},
-            ProfileService,
-        },
+use crate::app::{
+    bootstrap::setup_log,
+    config::ConfigService,
+    profile::{
+        store::{JsonProfileStore, MemoryProfileStore},
+        ProfileService,
     },
-    dev::mock_profiles,
 };
 
 use super::commands;
@@ -167,9 +164,8 @@ fn setup_internal(app: &mut tauri::App) -> anyhow::Result<()> {
         .backup()
         .context("Failed to take backup of profiles during setup")?;
 
-    mock_profiles(3).into_iter().for_each(|p| {
-        service.add(&p).unwrap();
-    });
+    #[cfg(debug_assertions)]
+    super::dev::setup_dev_data(&mut service);
 
     Ok(())
 }
