@@ -165,7 +165,7 @@ fn setup_internal(app: &mut tauri::App) -> anyhow::Result<()> {
         .context("Failed to take backup of profiles during setup")?;
 
     #[cfg(debug_assertions)]
-    super::dev::setup_dev_data(&mut service);
+    super::dev::setup_dev_data(&mut service).context("Failed to prepare dev data")?;
 
     Ok(())
 }

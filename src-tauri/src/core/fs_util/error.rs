@@ -12,22 +12,22 @@ pub enum FSError {
     },
     #[error("Failed to trash item: {path:?}")]
     Trash { path: PathBuf, source: trash::Error },
-    #[error("Failed to handle path: {context} for {paths:?}")]
-    Path {
-        paths: Vec<PathBuf>,
-        context: String,
-    },
-    #[error("An error occured during walkdir: {paths:?}")]
-    WalkDir {
-        paths: Vec<PathBuf>,
-        source: walkdir::Error,
-    },
+    // #[error("Failed to handle path: {context} for {paths:?}")]
+    // Path {
+    //     paths: Vec<PathBuf>,
+    //     context: String,
+    // },
+    // #[error("An error occured during walkdir: {paths:?}")]
+    // WalkDir {
+    //     paths: Vec<PathBuf>,
+    //     source: walkdir::Error,
+    // },
     #[error("Validation failed: {0}")]
     Validation(String),
     #[error("No file name for path {path:?}")]
     NoFileName { path: PathBuf },
-    #[error("Unknown error occured: {context}")]
-    Common { context: String },
+    // #[error("Unknown error occured: {context}")]
+    // Common { context: String },
 }
 
 impl FSError {
@@ -38,15 +38,15 @@ impl FSError {
         }
     }
 
-    pub fn walkdir(err: walkdir::Error) -> Self {
-        Self::WalkDir {
-            paths: [err.path().map(|e| e.into())]
-                .into_iter()
-                .filter_map(|e| e)
-                .collect(),
-            source: err,
-        }
-    }
+    // pub fn walkdir(err: walkdir::Error) -> Self {
+    //     Self::WalkDir {
+    //         paths: [err.path().map(|e| e.into())]
+    //             .into_iter()
+    //             .filter_map(|e| e)
+    //             .collect(),
+    //         source: err,
+    //     }
+    // }
 }
 
 #[cfg(test)]
