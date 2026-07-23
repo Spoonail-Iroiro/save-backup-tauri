@@ -3,9 +3,9 @@
   import CommonButton from '$lib/components/CommonButton.svelte';
   import AwaitableDialog from '$lib/components/dialog/AwaitableDialog.svelte';
   import { AwaitableDialogProvider } from '$lib/components/dialog/AwaitableDialogProvider.svelte';
-  import ConfirmDialogP, {
+  import ConfirmDialog, {
     getProvider as getConfirmProvider
-  } from '$lib/components/dialog/ConfirmDialogP.svelte';
+  } from '$lib/components/dialog/ConfirmDialog.svelte';
   import { type ButtonSpec } from '$lib/components/dialog/DialogBase.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
   import ScrollablePaneWithTitle from '$lib/components/ScrollablePaneWithTitle.svelte';
@@ -54,7 +54,7 @@
         <legend class="legend">Confirm dialog samples</legend>
         <div class="space-y-2">
           <!-- Confirm dialog default title sample -->
-          <ConfirmDialogP provider={confirmProviderDefaultTitle} />
+          <ConfirmDialog provider={confirmProviderDefaultTitle} />
           <CommonButton
             onclick={async () =>
               console.log(
@@ -62,7 +62,7 @@
               )}>Open confirm dialog (default title)</CommonButton
           >
           <!-- Confirm dialog custom title sample -->
-          <ConfirmDialogP provider={confirmProviderCustomTitle} />
+          <ConfirmDialog provider={confirmProviderCustomTitle} />
           <CommonButton
             onclick={async () =>
               console.log(
@@ -70,13 +70,13 @@
               )}>Open confirm dialog (custom title)</CommonButton
           >
           <!-- Confirm dialog custom content sample -->
-          <ConfirmDialogP provider={confirmProviderCustomContent}>
+          <ConfirmDialog provider={confirmProviderCustomContent}>
             <ol class="list-inside list-decimal">
               <li>Custom</li>
               <li>Content</li>
               <li>Dialog</li>
             </ol>
-          </ConfirmDialogP>
+          </ConfirmDialog>
           <CommonButton
             onclick={async () => console.log(await confirmProviderCustomContent.openDialog())}
             >Open confirm dialog (custom content)</CommonButton
@@ -84,8 +84,10 @@
         </div>
       </fieldset>
       <CommonButton onclick={onTestError}>Test error</CommonButton>
-      <a href="https://v2.tauri.app/plugin/dialog/">Some tauri page</a>
-      <a href="https://v2.tauri.app/plugin/dialog/" target="_blank">Some tauri page (blank)</a>
+      <a href="https://v2.tauri.app/plugin/dialog/" class="anchor">Some tauri page</a>
+      <a href="https://v2.tauri.app/plugin/dialog/" target="_blank" class="anchor"
+        >Some tauri page (blank)</a
+      >
     </main>
   {:else if contentLayout === 'pattern1'}
     <div class="h-dvh w-1/2 overflow-y-scroll">

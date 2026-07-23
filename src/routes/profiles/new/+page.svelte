@@ -2,7 +2,7 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
-  import ConfirmDialogP from '$lib/components/dialog/ConfirmDialogP.svelte';
+  import ConfirmDialog from '$lib/components/dialog/ConfirmDialog.svelte';
   import { ConfirmDialogProvider } from '$lib/components/dialog/ConfirmDialogProvider.svelte';
   import MessageDialog from '$lib/components/dialog/MessageDialog.svelte';
   import ErrorIcon from '$lib/components/icons/ErrorIcon.svelte';
@@ -59,5 +59,5 @@
     {/snippet}
     {dialogMessage}</MessageDialog
   >
-  <ConfirmDialogP provider={confirmDialogProvider} />
+  <ConfirmDialog provider={confirmDialogProvider} />
 </AppShell>

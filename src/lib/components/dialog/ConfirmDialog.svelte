@@ -1,20 +1,36 @@
-<script lang="ts">
-  import DialogBase, { type PropType as BasePropType } from './DialogBase.svelte';
-  let { title, onAnswer, open = $bindable(), children }: PropType = $props();
+<script module>
+  export type ButtonIdType = 'OK' | 'Cancel';
+  export function getProvider(): AwaitableDialogProvider<ButtonIdType> {
+    return new AwaitableDialogProvider();
+  }
+</script>
 
-  type PropType = Omit<BasePropType<string>, 'buttons'>;
+<script lang="ts">
+  import type { AwaitableDialogPropType } from './AwaitableDialog.svelte';
+  import AwaitableDialog from './AwaitableDialog.svelte';
+  import { AwaitableDialogProvider } from './AwaitableDialogProvider.svelte';
+  import { type ButtonSpec } from './DialogBase.svelte';
+
+  import QIcon from '@lucide/svelte/icons/circle-question-mark';
+  let { provider, children }: PropType = $props();
+
+  type PropType = Omit<AwaitableDialogPropType<ButtonIdType>, 'buttons' | 'title'>;
 
   const className = 'preset-filled-primary-500';
-  let buttons = $state([
+  let buttons: ButtonSpec<ButtonIdType>[] = [
     {
       id: 'OK',
       className
     },
     {
-      id: 'Close',
-      display: 'Cancel'
+      id: 'Cancel',
+      isDefault: true
     }
-  ]);
+  ];
 </script>
 
-<DialogBase bind:open {buttons} {title} {onAnswer}>{@render children()}</DialogBase>
+{#snippet title()}
+  <QIcon class="inline" /> {provider.title ?? 'Confirm'}
+{/snippet}
+
+<AwaitableDialog {buttons} {provider} {title} {children} />
