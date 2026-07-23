@@ -8,6 +8,16 @@
   padding-block: var(--spacing);
 }
 
+.label-text {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+.legend {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
 @layer utilities {
   .muted {
     color: light-dark(var(--color-surface-800), var(--color-surface-200));

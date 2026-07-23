@@ -49,7 +49,7 @@
           <div class="gap-form-button">
             <label for="save_tag" class="muted label"
               ><span class="label-text">Save Tag</span>
-              <input type="text" id="save_tag" class="input" />
+              <input type="text" id="save_tag" class="input" autocomplete="off" />
             </label>
           </div>
           <div class="flex flex-row justify-end">

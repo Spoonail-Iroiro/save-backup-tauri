@@ -83,21 +83,26 @@
     {/snippet}
     <div class="vgap-contents p-main-container flex flex-col">
       <div>
-        <label for="name" class="muted">Name</label>
-        <input
-          type="text"
-          name="name"
-          id="name"
-          autocomplete="off"
-          bind:value={name}
-          class="input"
-        />
+        <label for="name" class="muted label"
+          ><span class="label-text">Name</span>
+          <input
+            type="text"
+            name="name"
+            id="name"
+            autocomplete="off"
+            bind:value={name}
+            class="input"
+          />
+        </label>
       </div>
       <DirectorySelector id="source" label="Source" bind:value={source} {onError} />
       <DirectorySelector id="backup_root" label="Backup Root" bind:value={backupRoot} {onError} />
       <DirectorySelector id="restore" label="Restore" bind:value={restore} {onError} />
+
       <div class="gap-form-button flex flex-row items-baseline justify-start">
-        <label for="nameMethod" class="muted">Name Method</label>
+        <label for="nameMethod" class="label w-auto">
+          <span class="muted label-text">Name Method</span>
+        </label>
         <select id="nameMethod" bind:value={backupNameFormat} class="select w-auto">
           {#each backupNameFormats as method (method)}
             <option value={method}>{method}</option>

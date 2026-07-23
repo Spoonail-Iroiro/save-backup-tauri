@@ -25,9 +25,11 @@
 </script>
 
 <div>
-  <label for={id} class="muted">{label}</label>
-  <div class="gap-form-button flex">
-    <input type="text" name={id} {id} bind:value autocomplete="off" class="input" />
-    <CommonButton {onclick}>Select</CommonButton>
-  </div>
+  <label for={id} class="label"
+    ><span class="muted label-text">{label}</span>
+    <div class="gap-form-button flex">
+      <input type="text" name={id} {id} bind:value autocomplete="off" class="input" />
+      <CommonButton {onclick}>Select</CommonButton>
+    </div>
+  </label>
 </div>
