@@ -4,6 +4,8 @@
 
 .select {
   background-color: light-dark(var(--input-bg-light), var(--input-bg-dark));
+  line-height: calc(var(--field-size) * 1.5);
+  padding-block: var(--spacing);
 }
 
 @layer utilities {
@@ -37,7 +39,7 @@
 
 [data-theme='cerberus'] {
   /* Custom input background colors */
-  --input-bg-light: color-mix(in oklab, var(--color-surface-950) 10%, transparent);
+  --input-bg-light: color-mix(in oklab, var(--color-surface-950) 5%, transparent);
   --input-bg-dark: color-mix(in oklab, var(--color-surface-950) 30%, transparent);
 
   --spacing: 0.22rem;
