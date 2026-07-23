@@ -22,21 +22,27 @@
   function onRowClick(backup: { name: string }) {
     selected = backup;
   }
+
+  async function onTakeBackup() {}
+
+  async function onRestore() {}
 </script>
 
 <AppShell>
   <main class="flex h-dvh w-full flex-row">
     <!-- Left pane -->
     <div class="p-main-container max-h-dvh table-wrap flex-1/2 scrollbar-gutter-stable">
-      <table class="table text-xs">
-        <tbody class="[&>tr]:hover:bg-surface-950-50/5 [&>tr.sel]:bg-surface-950-50/10">
-          {#each backups as b (b.name)}
-            <tr onclick={() => onRowClick(b)} class={[{ sel: b.name === selected?.name }]}>
-              <td>{b.name}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
+      {#key backups}
+        <table class="table text-xs">
+          <tbody class="[&>tr]:hover:bg-surface-950-50/5 [&>tr.sel]:bg-surface-950-50/10">
+            {#each backups as b (b.name)}
+              <tr onclick={() => onRowClick(b)} class={[{ sel: b.name === selected?.name }]}>
+                <td>{b.name}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      {/key}
     </div>
     <!-- Right pane -->
     <ScrollablePaneWithTitle class="bg-layer1 h-dvh max-w-1/2 flex-1/2">
@@ -53,14 +59,14 @@
             </label>
           </div>
           <div class="flex flex-row justify-end">
-            <CommonButton onclick={() => {}}>Backup</CommonButton>
+            <CommonButton onclick={onTakeBackup}>Backup</CommonButton>
           </div>
         </fieldset>
         <fieldset class="vgap-contents fieldset flex flex-col">
           <legend class="legend">Restore</legend>
           <div class="gap-form-button flex flex-row items-baseline justify-end">
             <p class="muted">For selected backup:</p>
-            <CommonButton onclick={() => {}}>Restore</CommonButton>
+            <CommonButton onclick={onRestore}>Restore</CommonButton>
           </div>
         </fieldset>
         <PathArea>
