@@ -1,12 +1,24 @@
 <script lang="ts">
-  import { goto } from '$app/navigation';
+  import { goto, invalidate } from '$app/navigation';
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
+  import ConfirmDialog, {
+    getProvider as getConfirmDialogProvider
+  } from '$lib/components/dialog/ConfirmDialog.svelte';
+  import ErrorDialog, {
+    getProvider as getErrorDialogProvider
+  } from '$lib/components/dialog/ErrorDialog.svelte';
+  import MessageDialog, {
+    getProvider as getMessageDialogProvider
+  } from '$lib/components/dialog/MessageDialog.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
   import PathArea from '$lib/components/PathArea.svelte';
   import PathText from '$lib/components/PathText.svelte';
   import ScrollablePaneWithTitle from '$lib/components/ScrollablePaneWithTitle.svelte';
+  import { depKeys } from '$lib/depends/keys';
+  import { commands } from '$lib/types/bindings';
+  import CheckIcon from '@lucide/svelte/icons/circle-check';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -17,13 +29,50 @@
     }))
   );
 
+  let errorDialogProvider = getErrorDialogProvider();
+  let confirmDialogProvider = getConfirmDialogProvider();
+  let successDialogProvider = getMessageDialogProvider();
+
   let selected: { name: string } | null = $state(null);
 
   function onRowClick(backup: { name: string }) {
     selected = backup;
   }
 
-  async function onTakeBackup() {}
+  let saveTag = $state('');
+
+  async function onTakeBackup() {
+    let profile = data.profile;
+    if (profile == null) return;
+    let result = await commands.createNewBackupName(profile.id, saveTag === '' ? null : saveTag);
+
+    if (result.status === 'error') {
+      errorDialogProvider.openDialogWithDesc(result.error.message);
+      return;
+    }
+
+    const backupName = result.data;
+
+    let ans = await confirmDialogProvider.openDialogWithDesc(
+      `Backup '${backupName}' will be taken.`
+    );
+
+    if (ans === 'Cancel') {
+      return;
+    }
+
+    let backupResult = await commands.takeBackup(profile.id, backupName);
+
+    if (backupResult.status === 'error') {
+      errorDialogProvider.openDialogWithDesc(backupResult.error.message);
+      return;
+    }
+
+    successDialogProvider.openDialogWithDesc('Backup successed!');
+
+    invalidate(depKeys.backups(profile.id));
+    saveTag = '';
+  }
 
   async function onRestore() {}
 </script>
@@ -55,7 +104,13 @@
           <div class="gap-form-button">
             <label for="save_tag" class="muted label"
               ><span class="label-text">Save Tag</span>
-              <input type="text" id="save_tag" class="input" autocomplete="off" />
+              <input
+                type="text"
+                bind:value={saveTag}
+                id="save_tag"
+                class="input"
+                autocomplete="off"
+              />
             </label>
           </div>
           <div class="flex flex-row justify-end">
@@ -92,4 +147,11 @@
       </div>
     </ScrollablePaneWithTitle>
   </main>
+  <ErrorDialog provider={errorDialogProvider} />
+  <ConfirmDialog provider={confirmDialogProvider} />
+  <MessageDialog provider={successDialogProvider}>
+    {#snippet title()}
+      <CheckIcon class="inline" /> Success
+    {/snippet}
+  </MessageDialog>
 </AppShell>
