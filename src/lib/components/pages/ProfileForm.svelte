@@ -2,7 +2,6 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import CommonButton from '$lib/components/CommonButton.svelte';
-  import MessageDialog from '$lib/components/dialog/MessageDialog.svelte';
   import DirectorySelector from '$lib/components/DirectorySelector.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
   import {
@@ -11,7 +10,7 @@
     type ProfileCreateRequest
   } from '$lib/types/bindings';
   import { onMount } from 'svelte';
-  import ErrorIcon from '../icons/ErrorIcon.svelte';
+  import ErrorDialog, { getProvider } from '../dialog/ErrorDialog.svelte';
   import ScrollablePaneWithTitle from '../ScrollablePaneWithTitle.svelte';
 
   let { title: pageTitle, onSubmit, loadData = null, blockSubmit = false }: PropType = $props();
@@ -32,8 +31,7 @@
   let restore = $state('');
   let backupNameFormat = $state(backupNameFormats[0]);
 
-  let isDialogOpen = $state(false);
-  let dialogMessage = $state('');
+  let errorDialogProvider = $state(getProvider());
 
   onMount(() => {
     if (loadData != null) {
@@ -46,13 +44,8 @@
     }
   });
 
-  function openMessageDialog(message: string) {
-    dialogMessage = message;
-    isDialogOpen = true;
-  }
-
   function onError(err: ErrorResponse) {
-    openMessageDialog(err.message);
+    errorDialogProvider.openDialogWithDesc(err.message);
   }
 
   function onSubmitLocal() {
@@ -116,12 +109,13 @@
       </div>
     </div>
   </ScrollablePaneWithTitle>
-  <MessageDialog bind:open={isDialogOpen}>
+  <!-- <MessageDialog bind:open={isDialogOpen}>
     {#snippet title()}
       <ErrorIcon /> Error
     {/snippet}
     {dialogMessage}</MessageDialog
-  >
+  > -->
+  <ErrorDialog provider={errorDialogProvider} />
 </main>
 
 <style>

@@ -2,24 +2,19 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
-  import ConfirmDialog from '$lib/components/dialog/ConfirmDialog.svelte';
-  import { ConfirmDialogProvider } from '$lib/components/dialog/ConfirmDialogProvider.svelte';
-  import MessageDialog from '$lib/components/dialog/MessageDialog.svelte';
-  import ErrorIcon from '$lib/components/icons/ErrorIcon.svelte';
+  import ConfirmDialog, {
+    getProvider as getConfirmDialogProvider
+  } from '$lib/components/dialog/ConfirmDialog.svelte';
+  import ErrorDialog, {
+    getProvider as getErrorDialogProvider
+  } from '$lib/components/dialog/ErrorDialog.svelte';
   import ProfileForm from '$lib/components/pages/ProfileForm.svelte';
   import { commands, type ProfileCreateRequest } from '$lib/types/bindings';
 
   let processing = $state(false);
 
-  let confirmDialogProvider = $state(new ConfirmDialogProvider());
-
-  let isDialogOpen = $state(false);
-  let dialogMessage = $state('');
-
-  function openMessageDialog(message: string) {
-    dialogMessage = message;
-    isDialogOpen = true;
-  }
+  let confirmDialogProvider = $state(getConfirmDialogProvider());
+  let errorDialogProvider = $state(getErrorDialogProvider());
 
   async function onCreate(req: ProfileCreateRequest) {
     processing = true;
@@ -27,12 +22,12 @@
       const checkResponse = await commands.checkCreateRequest(req);
 
       if (checkResponse.kind === 'ShowError') {
-        openMessageDialog(checkResponse.message);
+        errorDialogProvider.openDialogWithDesc(checkResponse.message);
         return;
       }
 
       if (checkResponse.kind === 'NeedConfirm') {
-        const ans = await confirmDialogProvider.openConfirmDialog('Confirm', checkResponse.message);
+        const ans = await confirmDialogProvider.openDialogWithDesc(checkResponse.message);
         if (ans === 'Cancel') {
           return;
         }
@@ -40,7 +35,7 @@
 
       const result = await commands.createProfile(req);
       if (result.status === 'error') {
-        openMessageDialog(result.error.message);
+        errorDialogProvider.openDialogWithDesc(result.error.message);
         return;
       }
 
@@ -53,11 +48,6 @@
 
 <AppShell>
   <ProfileForm title="New Profile" onSubmit={onCreate} blockSubmit={processing} />
-  <MessageDialog bind:open={isDialogOpen}>
-    {#snippet title()}
-      <ErrorIcon /> Error
-    {/snippet}
-    {dialogMessage}</MessageDialog
-  >
+  <ErrorDialog provider={errorDialogProvider} />
   <ConfirmDialog provider={confirmDialogProvider} />
 </AppShell>

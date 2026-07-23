@@ -1,14 +1,24 @@
+<script module>
+  export type ButtonIdType = 'Close';
+  export function getProvider(): AwaitableDialogProvider<ButtonIdType> {
+    return new AwaitableDialogProvider();
+  }
+</script>
+
 <script lang="ts">
-  import DialogBase, { type PropType as BasePropType } from './DialogBase.svelte';
-  let { title, open = $bindable(), children }: PropType = $props();
+  import type { AwaitableDialogPropType } from './AwaitableDialog.svelte';
+  import AwaitableDialog from './AwaitableDialog.svelte';
+  import { AwaitableDialogProvider } from './AwaitableDialogProvider.svelte';
+  import type { ButtonSpec } from './DialogBase.svelte';
+  let { provider, title, children }: PropType = $props();
 
-  type PropType = Omit<BasePropType<'Close'>, 'buttons' | 'onAnswer'>;
+  type PropType = Omit<AwaitableDialogPropType<ButtonIdType>, 'buttons'>;
 
-  let buttons = $state([
+  let buttons: ButtonSpec<ButtonIdType>[] = $state([
     {
       id: 'Close'
     }
   ]);
 </script>
 
-<DialogBase bind:open {buttons} {title} onAnswer={() => {}}>{@render children()}</DialogBase>
+<AwaitableDialog {provider} {buttons} {title} {children} />

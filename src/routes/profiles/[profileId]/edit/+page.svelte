@@ -2,10 +2,12 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
-  import ConfirmDialog from '$lib/components/dialog/ConfirmDialog.svelte';
-  import { ConfirmDialogProvider } from '$lib/components/dialog/ConfirmDialogProvider.svelte';
-  import MessageDialog from '$lib/components/dialog/MessageDialog.svelte';
-  import ErrorIcon from '$lib/components/icons/ErrorIcon.svelte';
+  import ConfirmDialog, {
+    getProvider as getConfirmDialogProvider
+  } from '$lib/components/dialog/ConfirmDialog.svelte';
+  import ErrorDialog, {
+    getProvider as getErrorDialogProvider
+  } from '$lib/components/dialog/ErrorDialog.svelte';
   import ProfileForm from '$lib/components/pages/ProfileForm.svelte';
   import { commands, type ProfileCreateRequest } from '$lib/types/bindings';
   import type { PageProps } from './$types';
@@ -14,15 +16,8 @@
 
   let processing = $state(false);
 
-  let isDialogOpen = $state(false);
-  let dialogMessage = $state('');
-
-  let confirmDialogProvider = $state(new ConfirmDialogProvider());
-
-  function openMessageDialog(message: string) {
-    dialogMessage = message;
-    isDialogOpen = true;
-  }
+  let confirmDialogProvider = $state(getConfirmDialogProvider());
+  let errorDialogProvider = $state(getErrorDialogProvider());
 
   async function onSubmit(request: ProfileCreateRequest) {
     processing = true;
@@ -30,12 +25,12 @@
       const checkResponse = await commands.checkCreateRequest(request);
 
       if (checkResponse.kind === 'ShowError') {
-        openMessageDialog(checkResponse.message);
+        errorDialogProvider.openDialogWithDesc(checkResponse.message);
         return;
       }
 
       if (checkResponse.kind === 'NeedConfirm') {
-        const ans = await confirmDialogProvider.openConfirmDialog('Confirm', checkResponse.message);
+        const ans = await confirmDialogProvider.openDialogWithDesc(checkResponse.message);
         if (ans === 'Cancel') {
           return;
         }
@@ -43,13 +38,13 @@
 
       const updateResult = await commands.updateProfile(data.profileId, request);
       if (updateResult.status === 'error') {
-        openMessageDialog(updateResult.error.message);
+        errorDialogProvider.openDialogWithDesc(updateResult.error.message);
         return;
       }
 
       const updateLastUsedResult = await commands.updateLastUsed(data.profileId);
       if (updateLastUsedResult.status === 'error') {
-        openMessageDialog(updateLastUsedResult.error.message);
+        errorDialogProvider.openDialogWithDesc(updateLastUsedResult.error.message);
         return;
       }
 
@@ -69,11 +64,6 @@
       loadData={data.loadedRequest}
     />
   {/key}
-  <MessageDialog bind:open={isDialogOpen}>
-    {#snippet title()}
-      <ErrorIcon /> Error
-    {/snippet}
-    {dialogMessage}</MessageDialog
-  >
+  <ErrorDialog provider={errorDialogProvider} />
   <ConfirmDialog provider={confirmDialogProvider} />
 </AppShell>
