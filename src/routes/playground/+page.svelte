@@ -1,7 +1,9 @@
 <script lang="ts">
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
-  import DialogBase, { type ButtonSpec } from '$lib/components/dialog/DialogBase.svelte';
+  import AwaitableDialog from '$lib/components/dialog/AwaitableDialog.svelte';
+  import { AwaitableDialogProvider } from '$lib/components/dialog/AwaitableDialogProvider.svelte';
+  import { type ButtonSpec } from '$lib/components/dialog/DialogBase.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
   import ScrollablePaneWithTitle from '$lib/components/ScrollablePaneWithTitle.svelte';
   import { getBackups } from '$lib/mock/mock-data';
@@ -9,11 +11,9 @@
 
   type ButtonType = 'OK' | 'Cancel';
 
-  let title = $state('Foo');
-  let open = $state(false);
   let answer: ButtonType = $state('Cancel');
 
-  let contentLayout = $state('default');
+  let provider = $state(new AwaitableDialogProvider<ButtonType>());
 
   let buttons: ButtonSpec<ButtonType>[] = [
     {
@@ -25,6 +25,12 @@
     }
   ];
 
+  let contentLayout = $state('default');
+
+  async function onOpenDialogClick() {
+    answer = await provider.openDialog('title', 'description');
+  }
+
   async function onTestError() {
     const result = await commands.errorCmdSample();
     console.log(result);
@@ -34,10 +40,8 @@
 <AppShell>
   {#if contentLayout === 'default'}
     <main class="bg-layer1 p-main-container vgap-contents flex h-dvh w-1/2 flex-col">
-      <DialogBase {title} bind:open {buttons} onAnswer={(bt) => (answer = bt)}
-        >Confirm dialog</DialogBase
-      >
-      <CommonButton onclick={() => (open = true)}>Open</CommonButton>
+      <AwaitableDialog {provider} {buttons} />
+      <CommonButton onclick={onOpenDialogClick}>Open</CommonButton>
       <p>{answer}</p>
       <CommonButton onclick={onTestError}>Test error</CommonButton>
       <a href="https://v2.tauri.app/plugin/dialog/">Some tauri page</a>
