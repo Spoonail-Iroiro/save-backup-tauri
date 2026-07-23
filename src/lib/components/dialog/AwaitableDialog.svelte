@@ -24,7 +24,9 @@
 
 {#snippet childrenForBase()}
   {#if children == null}
-    {provider.description}
+    <div class="whitespace-pre-line">
+      {provider.description}
+    </div>
   {:else}
     {@render children()}
   {/if}

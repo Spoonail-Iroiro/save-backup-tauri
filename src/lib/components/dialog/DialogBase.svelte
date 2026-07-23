@@ -76,7 +76,7 @@
       >
         <div class="vgap-contents flex flex-col">
           <Dialog.Title class="text-xl font-bold">{@render title()}</Dialog.Title>
-          <Dialog.Description class="whitespace-pre-line">{@render children()}</Dialog.Description>
+          <Dialog.Description>{@render children()}</Dialog.Description>
         </div>
         <footer class="flex flex-row justify-end gap-2">
           {#each buttons as button, i (i)}
