@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dev } from '$app/environment';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
@@ -75,8 +76,10 @@
       <p><CommonButton onclick={goToEdit}>Edit</CommonButton></p>
       <hr class="hr" />
       <p><CommonButton onclick={goToNew}>New</CommonButton></p>
-      <hr class="hr" />
-      <a href={resolve('/playground')} class="anchor">Test</a>
+      {#if dev}
+        <hr class="hr" />
+        <a href={resolve('/playground')} class="anchor">Test</a>
+      {/if}
       <div class="flex-1"></div>
       <div class="hgap-common flex flex-row items-start">
         <LightSwitch />
