@@ -51,7 +51,7 @@ impl Display for BackupNameWithTimestamp {
 impl FromStr for BackupNameWithTimestamp {
     type Err = BackupNameError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let parts = split_into_parts(s);
+        let parts = split_into_parts(s, 4);
 
         let Some(parts) = parts else {
             return Err(BackupNameError::IncorrectFormat(
@@ -90,9 +90,15 @@ mod tests {
 
     #[test]
     fn test_format_roundtrip() {
-        let name = "Save__0001__20240729171530";
-        let bname: BackupNameWithTimestamp = name.parse().unwrap();
+        let inputs = [
+            ("Save__0001__20240729171530",),
+            ("Save__0001__20240729171530__memo",),
+            ("Save__0001__20240729171530__some__memo__foo",),
+        ];
 
-        assert_eq!(bname.to_string(), name);
+        for (name,) in inputs {
+            let bname: BackupNameWithTimestamp = name.parse().unwrap();
+            assert_eq!(bname.to_string(), name, "roundtrip failed on {}", name);
+        }
     }
 }

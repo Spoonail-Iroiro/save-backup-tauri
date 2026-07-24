@@ -48,7 +48,7 @@ impl Display for BackupNameLegacy {
 impl FromStr for BackupNameLegacy {
     type Err = BackupNameError;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let parts = split_into_parts(s);
+        let parts = split_into_parts(s, 3);
 
         let Some(parts) = parts else {
             return Err(BackupNameError::IncorrectFormat(
@@ -74,5 +74,25 @@ impl FromStr for BackupNameLegacy {
             id,
             memo,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_format_roundtrip() {
+        let inputs = [
+            ("Save__0001",),
+            ("Save__0001__20240729171530",),
+            ("Save__0001__memo",),
+            ("Save__0001__some__memo__foo",),
+        ];
+
+        for (name,) in inputs {
+            let bname: BackupNameLegacy = name.parse().unwrap();
+            assert_eq!(bname.to_string(), name, "roundtrip failed on {}", name);
+        }
     }
 }
