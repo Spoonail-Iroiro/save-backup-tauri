@@ -68,8 +68,6 @@
       return;
     }
 
-    setModalScreen(true);
-
     let modalBackup = async () => {
       await setModalScreen(true);
       try {
@@ -97,7 +95,39 @@
     saveTag = '';
   }
 
-  async function onRestore() {}
+  async function onRestore() {
+    let profile = data.profile;
+    if (profile == null) return;
+    if (selected == null) return;
+    let backupName = selected.name;
+
+    let ans = await confirmDialogProvider.openDialogWithDesc(`Restore backup '${backupName}'?`);
+    if (ans === 'Cancel') {
+      return;
+    }
+
+    let modalRestore = async () => {
+      await setModalScreen(true);
+      try {
+        let result = await commands.restoreFromBackup(profile.id, backupName);
+        return result;
+      } finally {
+        setModalScreen(false);
+      }
+    };
+
+    let result = await modalRestore();
+
+    if (result.status === 'error') {
+      errorDialogProvider.openDialogWithDesc(result.error.message);
+      return;
+    }
+
+    toaster.success({
+      description: `Backup ${backupName} has been restored to ${profile.source_dir} successfully`,
+      duration: 5000
+    });
+  }
 </script>
 
 <AppShell>
