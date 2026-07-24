@@ -17,6 +17,7 @@
   import PathText from '$lib/components/PathText.svelte';
   import ScrollablePaneWithTitle from '$lib/components/ScrollablePaneWithTitle.svelte';
   import { depKeys } from '$lib/depends/keys';
+  import { toaster } from '$lib/singleton/toaster';
   import { commands } from '$lib/types/bindings';
   import CheckIcon from '@lucide/svelte/icons/circle-check';
   import type { PageProps } from './$types';
@@ -68,7 +69,11 @@
       return;
     }
 
-    successDialogProvider.openDialogWithDesc('Backup successed!');
+    // successDialogProvider.openDialogWithDesc('Backup successed!');
+    toaster.success({
+      description: `Backup ${backupName} has been taken successfully`,
+      duration: 5000
+    });
 
     invalidate(depKeys.backups(profile.id));
     saveTag = '';
