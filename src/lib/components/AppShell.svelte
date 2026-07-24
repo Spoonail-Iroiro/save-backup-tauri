@@ -2,11 +2,6 @@
   let { children } = $props();
 </script>
 
-<div class="appshell flex justify-center">
+<div class="bg-layer0 flex h-dvh items-center justify-center overflow-y-hidden">
   {@render children()}
 </div>
-
-<style>
-  .appshell {
-  }
-</style>

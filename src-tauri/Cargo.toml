@@ -23,3 +23,17 @@ tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v4", "serde"] }
+thiserror = "2"
+tauri-plugin-dialog = "2"
+specta = { version = "=2.0.0-rc.25", features = ["uuid"] }
+specta-typescript = "0.0.12"
+tauri-specta = { version = "=2.0.0-rc.25", features = ["derive", "typescript"] }
+tempfile = "3.27.0"
+trash = "5.2.6"
+anyhow = "1.0.103"
+tracing = "0.1.44"
+tracing-subscriber = "0.3.23"
+time = { version = "0.3.53", features = ["local-offset"] }
+dircpy = "0.3.20"
+
+[dev-dependencies]

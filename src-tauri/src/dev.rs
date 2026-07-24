@@ -1,13 +1,95 @@
+use std::path::PathBuf;
+
+use crate::app::profile::Profile;
+use crate::core::{BackupMethod, BackupNameFormatKind};
+
+fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
+    Profile::new(
+        name,
+        PathBuf::from(format!("C:\\{path_id}\\src"))
+            .try_into()
+            .unwrap(),
+        PathBuf::from(format!("C:\\{path_id}\\dst")),
+        PathBuf::from(format!("C:\\{path_id}\\restore")),
+        BackupNameFormatKind::WithDate,
+        BackupMethod::All,
+    )
+}
+
+pub fn mock_profiles(n: usize) -> Vec<Profile> {
+    let mut rtn = Vec::new();
+    for i in 0..n {
+        rtn.push(simple_profile_factory(
+            &format!("New{i}"),
+            &format!("new{i}"),
+        ));
+    }
+
+    rtn
+}
+
 #[cfg(test)]
 mod tests {
-    use crate::profile::Profile;
 
     use super::*;
+
     use uuid::Uuid;
+
+    use serde::{Deserialize, Serialize};
+    use specta::Type;
+
+    use crate::{
+        app::{json_i64_compat, util::AppFileError, ErrorResponse},
+        core::fs_util::backup_file_rotate_dotone,
+    };
 
     #[test]
     fn test_dev() {
-        let profile = Profile::new("New profile");
+        let test_root = PathBuf::from(r"C:\Users\spoon\Dev\Tauri\test_dir");
+        println!("{:?}", test_root);
+        println!("{:?}", test_root.parent());
+
+        let test_temp_foo = test_root.join("test_temp").join("foo.txt");
+        let test_temp_bak_dir = test_root.join("test_temp").join("bak");
+        backup_file_rotate_dotone(&test_temp_foo, &test_temp_bak_dir, 5).unwrap();
+
+        // for entry in WalkDir::new(test_root) {
+        //     let entry = entry.unwrap();
+        //     println!("{}", entry.path().display());
+        // }
+    }
+
+    #[derive(Debug, Clone, Deserialize, Serialize, Type)]
+    struct WithSample {
+        name: String,
+        #[specta(type = String)]
+        #[serde(with = "json_i64_compat")]
+        created_at: i64,
+    }
+
+    #[test]
+    fn test_into_error_response() {
+        let converted: ErrorResponse = AppFileError::PathNotUtf8Error.into();
+        println!("{}", converted);
+        println!("{}", serde_json::to_string(&converted).unwrap());
+    }
+
+    #[test]
+    fn test_serde_serde_with() {
+        let sample_data = WithSample {
+            name: "foo".to_string(),
+            created_at: 98492289742,
+        };
+
+        let json_str = serde_json::to_string(&sample_data).unwrap();
+        println!("{json_str}");
+        let desered: WithSample = serde_json::from_str(&json_str).unwrap();
+        println!("{desered:?}");
+    }
+
+    #[test]
+    fn test_serialize() {
+        let profile = simple_profile_factory("New", "new");
 
         println!("{}", serde_json::to_string(&profile).unwrap());
     }

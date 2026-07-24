@@ -2,37 +2,52 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
-  import CommonButton from '$lib/components/CommonButton.svelte';
+  import ConfirmDialog, {
+    getProvider as getConfirmDialogProvider
+  } from '$lib/components/dialog/ConfirmDialog.svelte';
+  import ErrorDialog, {
+    getProvider as getErrorDialogProvider
+  } from '$lib/components/dialog/ErrorDialog.svelte';
+  import ProfileForm from '$lib/components/pages/ProfileForm.svelte';
+  import { commands, type ProfileCreateRequest } from '$lib/types/bindings';
+
+  let processing = $state(false);
+
+  let confirmDialogProvider = $state(getConfirmDialogProvider());
+  let errorDialogProvider = $state(getErrorDialogProvider());
+
+  async function onCreate(req: ProfileCreateRequest) {
+    processing = true;
+    try {
+      const checkResponse = await commands.checkCreateRequest(req);
+
+      if (checkResponse.kind === 'ShowError') {
+        errorDialogProvider.openDialogWithDesc(checkResponse.message);
+        return;
+      }
+
+      if (checkResponse.kind === 'NeedConfirm') {
+        const ans = await confirmDialogProvider.openDialogWithDesc(checkResponse.message);
+        if (ans === 'Cancel') {
+          return;
+        }
+      }
+
+      const result = await commands.createProfile(req);
+      if (result.status === 'error') {
+        errorDialogProvider.openDialogWithDesc(result.error.message);
+        return;
+      }
+
+      goto(resolve('/'));
+    } finally {
+      processing = false;
+    }
+  }
 </script>
 
 <AppShell>
-  <main class="bg-layer1 w-1/2 h-dvh p-main-container flex flex-col vgap-contents">
-    <div class="flex flex-row">
-      <button class="btn btn-sm preset-outlined-error-500" onclick={() => goto(resolve('/'))}
-        >Cancel (discard changes)</button
-      >
-    </div>
-    <div>
-      <label for="source">Source</label>
-      <div class="flex gap-form-button">
-        <input type="text" name="source" id="source" class="input" />
-        <CommonButton>Select</CommonButton>
-      </div>
-    </div>
-    <div>
-      <label for="destination">Destination</label>
-      <div class="flex gap-form-button">
-        <input type="text" name="destination" id="destination" class="input" />
-        <CommonButton>Select</CommonButton>
-      </div>
-    </div>
-    <hr class="hr" />
-    <div class="flex flex-row justify-end hgap-common">
-      <CommonButton>Update</CommonButton>
-      <!-- <CommonButton>Cancel</CommonButton> -->
-    </div>
-  </main>
+  <ProfileForm title="New Profile" onSubmit={onCreate} blockSubmit={processing} />
+  <ErrorDialog provider={errorDialogProvider} />
+  <ConfirmDialog provider={confirmDialogProvider} />
 </AppShell>
-
-<style>
-</style>

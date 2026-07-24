@@ -1,4 +1,4 @@
-import type { Profile } from '$lib/types/profile';
+import { range } from '$lib/util/range';
 
 const profileNames = [
   'Minecraft Survival',
@@ -44,15 +44,6 @@ function choices<T>(arr: T[], amount: number): T[] {
   return rtn;
 }
 
-function range(start: number, end: number): number[] {
-  const len = end - start;
-  const arr: number[] = Array(len);
-  for (let i = 0; i < arr.length; i++) {
-    arr[i] = start + i;
-  }
-  return arr;
-}
-
 function randInt(start: number, end: number): number {
   return Math.floor(start + Math.random() * (end - start));
 }
@@ -67,22 +58,22 @@ function getDummyUuids(amount: number): string[] {
   return rtn;
 }
 
-export function getProfiles(amount: number): Profile[] {
-  const ids = getDummyUuids(amount);
-  const names = choices(profileNames, amount);
+// export function getProfiles(amount: number): Profile[] {
+//   const ids = getDummyUuids(amount);
+//   const names = choices(profileNames, amount);
 
-  const rtn: Profile[] = [];
+//   const rtn: Profile[] = [];
 
-  for (let i = 0; i < amount; ++i) {
-    rtn.push({
-      id: ids[i],
-      name: names[i],
-      createdAt: randInt(1000, 800000)
-    });
-  }
+//   for (let i = 0; i < amount; ++i) {
+//     rtn.push({
+//       id: ids[i],
+//       name: names[i],
+//       createdAt: randInt(1000, 800000)
+//     });
+//   }
 
-  return rtn;
-}
+//   return rtn;
+// }
 
 function dateTestString(): string {
   const year = randInt(2024, 2024 + 3);
