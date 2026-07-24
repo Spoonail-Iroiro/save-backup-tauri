@@ -4,7 +4,7 @@ use anyhow::Context;
 
 use crate::{
     app::profile::{ProfileCreateRequest, ProfileService},
-    core::fs_util::_copy_tree,
+    core::fs_util::copy_tree,
     dev::mock_profiles,
 };
 
@@ -19,7 +19,7 @@ fn ensure_dev_data() -> anyhow::Result<()> {
     if dev_data_path.exists() {
         return Ok(());
     }
-    _copy_tree(&dev_data_templade_path, &dev_data_path).with_context(|| {
+    copy_tree(&dev_data_templade_path, &dev_data_path).with_context(|| {
         format!(
             "Failed to ensure dev data (copy {} to {})",
             dev_data_templade_path.display(),

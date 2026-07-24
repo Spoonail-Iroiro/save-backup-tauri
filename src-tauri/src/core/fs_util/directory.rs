@@ -34,15 +34,7 @@ pub fn get_child_dirnames(root: &Path) -> Result<Vec<String>, FSError> {
 /// Copy source directory to destination path, including its contents
 ///
 /// `destination` must not exist or must be an empty dir, and its parent must exist
-pub fn copy_tree(_source: &Path, destination: &Path) -> Result<(), FSError> {
-    // FIXME: stub implementation
-    create_dir_p(destination)?;
-    Ok(())
-}
-
-pub fn _copy_tree(source: &Path, destination: &Path) -> Result<(), FSError> {
-    // let copy_option = CopyOptions::new().overwrite(true);
-    // fs_extra::copy_items(&[source], destination, &copy_option);
+pub fn copy_tree(source: &Path, destination: &Path) -> Result<(), FSError> {
     dircpy::CopyBuilder::new(source, destination)
         .overwrite(true)
         .run()
@@ -50,6 +42,7 @@ pub fn _copy_tree(source: &Path, destination: &Path) -> Result<(), FSError> {
     Ok(())
 }
 
+#[allow(dead_code)]
 pub fn create_dir_p(path: &Path) -> Result<(), FSError> {
     match fs::create_dir(path) {
         Err(e) => {
@@ -80,7 +73,7 @@ mod tests {
 
         let dst_dir = tempdir.path().join("dst");
 
-        _copy_tree(&src_dir, &dst_dir).unwrap();
+        copy_tree(&src_dir, &dst_dir).unwrap();
 
         let foo_content = std::fs::read_to_string(dst_dir.join("file.txt")).unwrap();
         assert_eq!(foo_content, "foo");
