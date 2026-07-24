@@ -12,6 +12,7 @@
   import MessageDialog, {
     getProvider as getMessageDialogProvider
   } from '$lib/components/dialog/MessageDialog.svelte';
+  import ModalScreen from '$lib/components/ModalScreen.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
   import PathArea from '$lib/components/PathArea.svelte';
   import PathText from '$lib/components/PathText.svelte';
@@ -33,6 +34,7 @@
   let errorDialogProvider = getErrorDialogProvider();
   let confirmDialogProvider = getConfirmDialogProvider();
   let successDialogProvider = getMessageDialogProvider();
+  let isModalScreenOpen = $state(false);
 
   let selected: { name: string } | null = $state(null);
 
@@ -41,6 +43,10 @@
   }
 
   let saveTag = $state('');
+
+  async function setModalScreen(isOpen: boolean) {
+    isModalScreenOpen = isOpen;
+  }
 
   async function onTakeBackup() {
     let profile = data.profile;
@@ -62,7 +68,19 @@
       return;
     }
 
-    let backupResult = await commands.takeBackup(profile.id, backupName);
+    setModalScreen(true);
+
+    let modalBackup = async () => {
+      await setModalScreen(true);
+      try {
+        let backupResult = await commands.takeBackup(profile.id, backupName);
+        return backupResult;
+      } finally {
+        setModalScreen(false);
+      }
+    };
+
+    let backupResult = await modalBackup();
 
     if (backupResult.status === 'error') {
       errorDialogProvider.openDialogWithDesc(backupResult.error.message);
@@ -85,6 +103,7 @@
 <AppShell>
   <main class="flex h-dvh w-full flex-row">
     <!-- Left pane -->
+    <!-- Backups table -->
     <div class="p-main-container max-h-dvh table-wrap flex-1/2 scrollbar-gutter-stable">
       {#key backups}
         <table class="table text-xs">
@@ -104,6 +123,7 @@
         <PaneTitle>[{data.profile?.name}] Backups</PaneTitle>
       {/snippet}
       <div class="p-main-container vgap-contents flex flex-col">
+        <!-- Backup section -->
         <fieldset class="vgap-contents fieldset flex flex-col">
           <legend class="legend">Backup</legend>
           <div class="gap-form-button">
@@ -122,6 +142,7 @@
             <CommonButton onclick={onTakeBackup}>Backup</CommonButton>
           </div>
         </fieldset>
+        <!-- Restore section -->
         <fieldset class="vgap-contents fieldset flex flex-col">
           <legend class="legend">Restore</legend>
           <div class="gap-form-button flex flex-row items-baseline justify-end">
@@ -129,6 +150,7 @@
             <CommonButton onclick={onRestore}>Restore</CommonButton>
           </div>
         </fieldset>
+        <!-- Path info -->
         <PathArea>
           Source:<br />
           <PathText path={data.profile?.source_dir ?? ''} />
@@ -159,4 +181,5 @@
       <CheckIcon class="inline" /> Success
     {/snippet}
   </MessageDialog>
+  <ModalScreen bind:open={isModalScreenOpen} />
 </AppShell>
