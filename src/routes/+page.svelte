@@ -3,9 +3,11 @@
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
+  import CommonIconButton from '$lib/components/CommonIconButton.svelte';
   import LightSwitch from '$lib/components/LightSwitch.svelte';
   import { commands, type ProfileSummary } from '$lib/types/bindings';
   import CircleArrowRight from '@lucide/svelte/icons/circle-arrow-right';
+  import FolderOpenIcon from '@lucide/svelte/icons/folder-open';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -74,12 +76,16 @@
       <hr class="hr" />
       <p><CommonButton onclick={goToNew}>New</CommonButton></p>
       <hr class="hr" />
-      <p><CommonButton onclick={revealProfileDir}>Open profile directory</CommonButton></p>
-      <a href={resolve('/playground')}>Test</a>
+      <a href={resolve('/playground')} class="anchor">Test</a>
       <div class="flex-1"></div>
-      <p>
+      <div class="hgap-common flex flex-row items-start">
         <LightSwitch />
-      </p>
+        <CommonIconButton
+          onclick={revealProfileDir}
+          size="btn-icon-lg"
+          title="Reveal profile directory"><FolderOpenIcon /></CommonIconButton
+        >
+      </div>
     </div>
   </main>
 </AppShell>
