@@ -31,6 +31,21 @@
     }))
   );
 
+  let locations = $derived([
+    {
+      name: 'Source',
+      path: data.profile?.source_dir ?? ''
+    },
+    {
+      name: 'Backup root',
+      path: data.profile?.backup_root ?? ''
+    },
+    {
+      name: 'Restore',
+      path: data.profile?.restore_dir ?? ''
+    }
+  ]);
+
   let errorDialogProvider = getErrorDialogProvider();
   let confirmDialogProvider = getConfirmDialogProvider();
   let successDialogProvider = getMessageDialogProvider();
@@ -180,23 +195,21 @@
             <CommonButton onclick={onRestore}>Restore</CommonButton>
           </div>
         </fieldset>
-        <!-- Path info -->
-        <PathArea>
-          Source:<br />
-          <PathText path={data.profile?.source_dir ?? ''} />
-        </PathArea>
-        <PathArea>
-          Backup Root:<br />
-          <PathText path={data.profile?.backup_root ?? ''} />
-        </PathArea>
-        <PathArea>
-          Restore:<br />
-          <PathText path={data.profile?.restore_dir ?? ''} />
-        </PathArea>
-        <!-- <PathArea>
-          Test text:<br />
-          {data.profile?.backup_root.replaceAll('-', 'a') ?? ''}
-        </PathArea> -->
+        <div class=" rounded-container border border-surface-200-800">
+          <header class="px-3 py-3 text-sm font-medium text-surface-900-100">▶ Path info</header>
+          {#each locations as loc, i (i)}
+            <section class="border-t border-surface-200-800 px-3 py-3">
+              <PathArea>
+                <span class="text-surface-950-50/20">
+                  {loc.name}<br />
+                </span>
+                <span class="font-mono text-surface-950-50/30">
+                  <PathText path={loc.path} />
+                </span>
+              </PathArea>
+            </section>
+          {/each}
+        </div>
         <hr class="hr" />
         <p>
           <CommonButton onclick={() => goto(resolve('/'))}>Back to Home</CommonButton>
