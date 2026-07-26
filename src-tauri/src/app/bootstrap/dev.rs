@@ -40,7 +40,7 @@ pub fn setup_dev_data(service: &mut ProfileService) -> anyhow::Result<()> {
     let request = ProfileCreateRequest {
         name: "Dev data".into(),
         backup_method: crate::core::BackupMethod::All,
-        backup_name_format: crate::core::BackupNameFormatKind::WithDate,
+        backup_name_format: crate::core::BackupNameFormatKind::WithTimestamp,
         backup_root: dev_data_path.join("baks").join("Save_bak"),
         restore_dir: dev_data_path.join("restores").join("Save_restore"),
         source_dir: dev_data_path.join("srcs").join("Save").try_into()?,

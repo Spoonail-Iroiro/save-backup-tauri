@@ -85,7 +85,7 @@ pub fn list_backup_names(
     backup_root: &Path,
 ) -> Result<Vec<String>, CombinedError> {
     let rtn: Vec<String> = match format {
-        BackupNameFormatKind::WithDate => {
+        BackupNameFormatKind::WithTimestamp => {
             core::list_backup_names::<BackupNameWithTimestamp>(backup_root)?
                 .iter()
                 .map(|bname| bname.to_string())
