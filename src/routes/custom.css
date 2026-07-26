@@ -31,7 +31,13 @@
   }
 
   .p-main-container {
-    @apply p-2.5;
+    @apply px-4;
+    @apply py-3;
+  }
+
+  .p-main-heading {
+    @apply px-4;
+    @apply py-3;
   }
 
   .vgap-contents {

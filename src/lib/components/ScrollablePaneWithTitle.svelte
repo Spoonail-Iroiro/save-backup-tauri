@@ -16,7 +16,7 @@
 </script>
 
 <div class={['flex', 'flex-col', className]}>
-  <header class="p-main-container border-b border-surface-500">
+  <header class="p-main-heading border-b border-surface-500">
     {@render title()}
   </header>
   <div class="flex-1 overflow-y-auto">
