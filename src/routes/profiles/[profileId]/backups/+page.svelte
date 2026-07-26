@@ -20,7 +20,7 @@
   import { depKeys } from '$lib/depends/keys';
   import { toaster } from '$lib/singleton/toaster';
   import { commands } from '$lib/types/bindings';
-  // import ChevronDIcon from '@lucide/svelte/icons/chevron-down';
+  import ChevronDIcon from '@lucide/svelte/icons/chevron-down';
   import ChevronRIcon from '@lucide/svelte/icons/chevron-right';
   import CheckIcon from '@lucide/svelte/icons/circle-check';
   import { Collapsible } from '@skeletonlabs/skeleton-svelte';
@@ -199,10 +199,19 @@
           </div>
         </fieldset>
         <Collapsible class="gap-0 rounded-container border border-surface-200-800">
-          <header class="w-full px-3 py-3 text-sm font-medium text-surface-600-400">
+          <Collapsible.Trigger
+            class="w-full bg-surface-100 px-3 py-3 text-sm font-medium text-surface-700-300 hover:text-surface-500 dark:bg-surface-800"
+          >
+            <Collapsible.Indicator class="group flex flex-row items-center gap-1">
+              <ChevronRIcon class="block size-elem-base group-data-[state=open]:hidden" />
+              <ChevronDIcon class="hidden size-elem-base group-data-[state=open]:block" />
+              <span>Locations</span>
+            </Collapsible.Indicator>
+          </Collapsible.Trigger>
+          <!-- <header class="w-full px-3 py-3 text-sm font-medium text-surface-600-400">
             <Collapsible.Trigger class="btn-icon btn-icon-sm"><ChevronRIcon /></Collapsible.Trigger
             >Path info
-          </header>
+          </header> -->
           <Collapsible.Content>
             {#each locations as loc, i (i)}
               <section class="border-t border-surface-200-800 px-3 py-3">
