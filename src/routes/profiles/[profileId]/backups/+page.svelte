@@ -20,6 +20,8 @@
   import { depKeys } from '$lib/depends/keys';
   import { toaster } from '$lib/singleton/toaster';
   import { commands } from '$lib/types/bindings';
+  // import ChevronDIcon from '@lucide/svelte/icons/chevron-down';
+  import ChevronRIcon from '@lucide/svelte/icons/chevron-right';
   import CheckIcon from '@lucide/svelte/icons/circle-check';
   import { Collapsible } from '@skeletonlabs/skeleton-svelte';
   import type { PageProps } from './$types';
@@ -197,17 +199,18 @@
           </div>
         </fieldset>
         <Collapsible class="gap-0 rounded-container border border-surface-200-800">
-          <header class="w-full px-3 py-3 text-sm font-medium text-surface-700-300">
-            <Collapsible.Trigger class="btn p-0 btn-sm">▶</Collapsible.Trigger>Path info
+          <header class="w-full px-3 py-3 text-sm font-medium text-surface-600-400">
+            <Collapsible.Trigger class="btn-icon btn-icon-sm"><ChevronRIcon /></Collapsible.Trigger
+            >Path info
           </header>
           <Collapsible.Content>
             {#each locations as loc, i (i)}
               <section class="border-t border-surface-200-800 px-3 py-3">
                 <PathArea>
-                  <span class="text-surface-950-50/20">
+                  <span class="font-medium text-surface-500">
                     {loc.name}<br />
                   </span>
-                  <span class="font-mono text-surface-950-50/30">
+                  <span class="font-mono text-surface-700-300">
                     <PathText path={loc.path} />
                   </span>
                 </PathArea>
