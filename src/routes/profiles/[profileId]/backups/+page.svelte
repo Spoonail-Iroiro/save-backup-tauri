@@ -199,22 +199,24 @@
           </div>
         </fieldset>
         <Collapsible class="gap-0 rounded-container border border-surface-200-800">
-          <Collapsible.Trigger
-            class="w-full bg-surface-100 px-3 py-3 text-sm font-medium text-surface-700-300 hover:text-surface-500 dark:bg-surface-800"
-          >
-            <Collapsible.Indicator class="group flex flex-row items-center gap-1">
-              <ChevronRIcon class="block size-elem-base group-data-[state=open]:hidden" />
-              <ChevronDIcon class="hidden size-elem-base group-data-[state=open]:block" />
-              <span>Locations</span>
-            </Collapsible.Indicator>
-          </Collapsible.Trigger>
+          <div class="flex w-full flex-row bg-surface-100 px-3 py-2 dark:bg-surface-800">
+            <Collapsible.Trigger
+              class="text-sm font-medium text-surface-700-300 hover:text-surface-500"
+            >
+              <Collapsible.Indicator class="group flex flex-row items-center gap-1">
+                <ChevronRIcon class="block size-elem-base group-data-[state=open]:hidden" />
+                <ChevronDIcon class="hidden size-elem-base group-data-[state=open]:block" />
+                <span>Locations</span>
+              </Collapsible.Indicator>
+            </Collapsible.Trigger>
+          </div>
           <!-- <header class="w-full px-3 py-3 text-sm font-medium text-surface-600-400">
             <Collapsible.Trigger class="btn-icon btn-icon-sm"><ChevronRIcon /></Collapsible.Trigger
             >Path info
           </header> -->
           <Collapsible.Content>
             {#each locations as loc, i (i)}
-              <section class="border-t border-surface-200-800 px-3 py-3">
+              <section class="border-t border-surface-200-800 px-3 py-2.5">
                 <PathArea>
                   <span class="font-medium text-surface-500">
                     {loc.name}<br />
