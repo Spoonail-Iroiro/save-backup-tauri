@@ -159,8 +159,7 @@ impl ProfileService {
         }
 
         let source_result = Self::check_directory("Source directory", request.source_dir.get());
-        let backup_root_result =
-            Self::check_directory("Destination directory", &request.backup_root);
+        let backup_root_result = Self::check_directory("Backup root", &request.backup_root);
         let restore_result = Self::check_directory("Restore directory", &request.restore_dir);
 
         let mut confirm = String::new();

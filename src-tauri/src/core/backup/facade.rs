@@ -56,14 +56,14 @@ pub fn create_new_backup_name(
     match format {
         BackupNameLegacy::KIND => {
             let existing_backup_names = core::list_backup_names::<BackupNameLegacy>(backup_root)?;
-            core::create_new_backup_name_t(source_name, &existing_backup_names, memo)
+            core::create_new_backup_name_t(&source_name, &existing_backup_names, memo)
                 .map(|bname| bname.to_string())
                 .context("Failed to create new backup name")
         }
         BackupNameWithTimestamp::KIND => {
             let existing_backup_names =
                 core::list_backup_names::<BackupNameWithTimestamp>(backup_root)?;
-            core::create_new_backup_name_t(source_name, &existing_backup_names, memo)
+            core::create_new_backup_name_t(&source_name, &existing_backup_names, memo)
                 .map(|bname| bname.to_string())
                 .context("Failed to create new backup name")
         }
