@@ -8,7 +8,7 @@ use crate::core::{BackupId, BackupNameLegacy, BackupNameWithTimestamp, Timestamp
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Type)]
 pub enum BackupNameFormatKind {
     Legacy,
-    WithDate,
+    WithTimestamp,
 }
 
 pub trait BackupNameFormat: Display + FromStr {

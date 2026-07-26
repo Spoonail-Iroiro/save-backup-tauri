@@ -41,7 +41,7 @@ export const commands = {
 /* Types */
 export type BackupMethod = { method: "All" } | { method: "Pattern"; includes: string[]; excludes: string[] };
 
-export type BackupNameFormatKind = "Legacy" | "WithDate";
+export type BackupNameFormatKind = "Legacy" | "WithTimestamp";
 
 export type ErrorResponse = {
 	kind: string,

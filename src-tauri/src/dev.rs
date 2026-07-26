@@ -11,7 +11,7 @@ fn simple_profile_factory(name: &str, path_id: &str) -> Profile {
             .unwrap(),
         PathBuf::from(format!("C:\\{path_id}\\dst")),
         PathBuf::from(format!("C:\\{path_id}\\restore")),
-        BackupNameFormatKind::WithDate,
+        BackupNameFormatKind::WithTimestamp,
         BackupMethod::All,
     )
 }

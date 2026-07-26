@@ -23,7 +23,7 @@
     blockSubmit?: boolean;
   };
 
-  const backupNameFormats: BackupNameFormatKind[] = ['WithDate', 'Legacy'];
+  const backupNameFormats: BackupNameFormatKind[] = ['WithTimestamp', 'Legacy'];
 
   let name = $state('');
   let source = $state('');

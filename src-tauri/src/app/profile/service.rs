@@ -240,7 +240,7 @@ mod tests {
         let req = simple_profile_create_request_factory(
             "Foo",
             "foo",
-            BackupNameFormatKind::WithDate,
+            BackupNameFormatKind::WithTimestamp,
             BackupMethod::All,
         );
 

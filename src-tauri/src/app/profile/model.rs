@@ -104,7 +104,7 @@ mod tests {
             dummy_path.clone().try_into().unwrap(), //
             dummy_path.clone(),
             dummy_path.clone(),
-            BackupNameFormatKind::WithDate,
+            BackupNameFormatKind::WithTimestamp,
             BackupMethod::All,
         );
 

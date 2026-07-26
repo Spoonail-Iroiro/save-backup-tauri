@@ -14,7 +14,7 @@ pub struct BackupNameWithTimestamp {
 }
 
 impl BackupNameFormat for BackupNameWithTimestamp {
-    const KIND: BackupNameFormatKind = BackupNameFormatKind::WithDate;
+    const KIND: BackupNameFormatKind = BackupNameFormatKind::WithTimestamp;
 
     fn backup_id(&self) -> BackupId {
         self.id

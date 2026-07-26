@@ -22,7 +22,7 @@ where
     if contains_legacy {
         BackupNameFormatKind::Legacy
     } else {
-        BackupNameFormatKind::WithDate
+        BackupNameFormatKind::WithTimestamp
     }
 }
 
@@ -79,12 +79,12 @@ mod tests {
 
         let result = suggest_backup_name_format(&dir_names[0..2]);
 
-        assert_eq!(result, BackupNameFormatKind::WithDate);
+        assert_eq!(result, BackupNameFormatKind::WithTimestamp);
 
         // Should suggest the latest format when empty
         let result = suggest_backup_name_format(&dir_names[0..0]);
 
-        assert_eq!(result, BackupNameFormatKind::WithDate);
+        assert_eq!(result, BackupNameFormatKind::WithTimestamp);
     }
 
     #[test]
@@ -166,17 +166,17 @@ mod tests {
     fn test_detect_backup_name() {
         assert_eq!(
             detect_backup_name_format_kind("Save__0001__20240729171530"),
-            Some(BackupNameFormatKind::WithDate)
+            Some(BackupNameFormatKind::WithTimestamp)
         );
 
         assert_eq!(
             detect_backup_name_format_kind("Save__0123__20240729171530__my_memo"),
-            Some(BackupNameFormatKind::WithDate)
+            Some(BackupNameFormatKind::WithTimestamp)
         );
 
         assert_eq!(
             detect_backup_name_format_kind("save_my_awesome_game__4080__19540801035959"),
-            Some(BackupNameFormatKind::WithDate)
+            Some(BackupNameFormatKind::WithTimestamp)
         );
 
         assert_eq!(
