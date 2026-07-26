@@ -1,5 +1,5 @@
 use std::{
-    ffi::OsStr,
+    borrow::Cow,
     fmt::Display,
     path::{Path, PathBuf},
     str::FromStr,
@@ -32,16 +32,19 @@ impl SourcePathBuf {
         &self.0
     }
 
-    pub fn source_name(&self) -> &str {
-        let filename = self.0.file_name();
-        match filename {
-            Some(filename) => filename.to_str().unwrap(),
-            None => "root",
-        }
-    }
+    /// Returns source name, which is a safe name to use in a backup name
+    ///
+    /// A source name is basically source filename, but can be different in some cases.
+    /// Do not use it to construct a path, since it can be different from the original filename.
+    /// To access the original filename, use `get()`
+    pub fn source_name(&self) -> Cow<'_, str> {
+        let Some(filename) = self.0.file_name() else {
+            return Cow::Borrowed("root");
+        };
 
-    pub fn source_name_os(&self) -> &OsStr {
-        OsStr::new(self.source_name())
+        let filename = filename.to_str().unwrap(); // filename is UTF-8, otherwise this instance doesn't exist
+
+        get_safe_source_name(filename)
     }
 }
 
@@ -64,6 +67,22 @@ impl FromStr for SourcePathBuf {
         SourcePathBuf::new(PathBuf::from(s))
     }
 }
+
+/// Get a source name, which is safe to use in a backup name, from the original filename.
+///
+/// Currently it replaces all "__" with "--", and removes a trailing '_', to prevent them
+/// from bothering backup names, which uses "__" as its delimiter
+fn get_safe_source_name(filename: &str) -> Cow<'_, str> {
+    if filename.ends_with("_") || filename.contains("__") {
+        let double_replaced = filename.replace("__", "--");
+        let end_delim_replaced = double_replaced.trim_end_matches("_");
+
+        Cow::Owned(end_delim_replaced.into())
+    } else {
+        Cow::Borrowed(filename)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -75,5 +94,28 @@ mod tests {
         assert_eq!(json, r#""C:\\somepath\\to\\dir""#);
         let deserialized: SourcePathBuf = serde_json::from_str(&json).unwrap();
         assert_eq!(deserialized, SourcePathBuf::new(path_str.into()).unwrap());
+    }
+
+    #[test]
+    fn test_source_name() {
+        let cases = [
+            ("C:\\foo\\bar", "bar"),
+            ("C:\\", "root"),
+            ("C:\\foo\\foo_bar_baf", "foo_bar_baf"),
+            ("C:\\foo\\foo__bar", "foo--bar"),
+            ("C:\\foo\\foo__bar__baf_____", "foo--bar--baf----"),
+        ];
+
+        for (input, expected) in cases {
+            let spath = SourcePathBuf::new(PathBuf::from(input))
+                .unwrap_or_else(|_| panic!("Failed to create from {}", input));
+
+            assert_eq!(
+                spath.source_name(),
+                expected,
+                "Failed to assert on {}",
+                input
+            );
+        }
     }
 }

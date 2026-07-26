@@ -31,7 +31,8 @@ impl RotatedPathProvider for ShelveRotatedPathProvider {
 
 pub fn shelve(source: &SourcePathBuf, shelve_root: &Path, max: usize) -> Result<(), FSError> {
     let rot_provider = ShelveRotatedPathProvider::new(max);
-    let source_name = source.source_name_os();
+    let source_name = source.source_name();
+    let source_name = OsStr::new(source_name.as_ref());
     rename_forward(source_name, shelve_root, &rot_provider)?;
     let destination = rot_provider.newest(source_name, shelve_root);
     if destination.exists() {
