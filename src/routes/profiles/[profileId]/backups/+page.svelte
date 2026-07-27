@@ -198,7 +198,8 @@
             <CommonButton onclick={onRestore}>Restore</CommonButton>
           </div>
         </fieldset>
-        <Collapsible class="gap-0 rounded-container border border-surface-200-800">
+        <!-- Locations (collapsible) -->
+        <Collapsible class="border-outlined-container gap-0 rounded-container">
           <div class="flex w-full flex-row bg-surface-100 px-3 py-2 dark:bg-surface-800">
             <Collapsible.Trigger
               class="text-sm font-medium text-surface-700-300 hover:text-surface-500"
@@ -210,13 +211,9 @@
               </Collapsible.Indicator>
             </Collapsible.Trigger>
           </div>
-          <!-- <header class="w-full px-3 py-3 text-sm font-medium text-surface-600-400">
-            <Collapsible.Trigger class="btn-icon btn-icon-sm"><ChevronRIcon /></Collapsible.Trigger
-            >Path info
-          </header> -->
           <Collapsible.Content>
             {#each locations as loc, i (i)}
-              <section class="border-t border-surface-200-800 px-3 py-2.5">
+              <section class="p-inner-container border-t border-surface-200-800">
                 <PathArea>
                   <span class="font-medium text-surface-500">
                     {loc.name}<br />
