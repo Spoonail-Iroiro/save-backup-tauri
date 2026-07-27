@@ -59,15 +59,20 @@
         )}>Open confirm dialog (custom title)</CommonButton
     >
     <!-- Confirm dialog custom content sample -->
-    <ConfirmDialog provider={confirmProviderCustomContent}>
+    {#snippet customContent(data: { foo: string })}
       <ol class="list-inside list-decimal">
         <li>Custom</li>
         <li>Content</li>
         <li>Dialog</li>
+        <li>Data: {data.foo}</li>
       </ol>
-    </ConfirmDialog>
-    <CommonButton onclick={async () => console.log(await confirmProviderCustomContent.openDialog())}
-      >Open confirm dialog (custom content)</CommonButton
+    {/snippet}
+    <ConfirmDialog provider={confirmProviderCustomContent} />
+    <CommonButton
+      onclick={async () =>
+        console.log(
+          await confirmProviderCustomContent.openDialogWithDesc(customContent, { foo: 'Foo' })
+        )}>Open confirm dialog (custom content)</CommonButton
     >
   </div>
 </fieldset>
