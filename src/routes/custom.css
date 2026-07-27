@@ -54,6 +54,11 @@
     @apply py-3;
   }
 
+  .p-inner-container {
+    @apply px-3;
+    @apply py-2.5;
+  }
+
   .p-main-heading {
     @apply px-4;
     @apply py-3;
