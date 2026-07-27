@@ -18,6 +18,25 @@
   line-height: var(--text-sm--line-height);
 }
 
+@layer theme {
+  :root {
+    /* Custom input background colors */
+    --input-bg-light: color-mix(in oklab, var(--color-surface-950) 5%, transparent);
+    --input-bg-dark: color-mix(in oklab, var(--color-surface-950) 30%, transparent);
+
+    --bg-successish-light: color-mix(
+      in oklab,
+      var(--color-surface-50) 80%,
+      var(--color-success-100)
+    );
+    --bg-successish-dark: color-mix(
+      in oklab,
+      var(--color-surface-950) 80%,
+      var(--color-success-900)
+    );
+  }
+}
+
 @layer utilities {
   .muted {
     color: light-dark(var(--color-surface-800), var(--color-surface-200));
@@ -64,15 +83,7 @@
 }
 
 [data-theme='cerberus'] {
-  /* Custom input background colors */
-  --input-bg-light: color-mix(in oklab, var(--color-surface-950) 5%, transparent);
-  --input-bg-dark: color-mix(in oklab, var(--color-surface-950) 30%, transparent);
-
-  --bg-successish-light: color-mix(in oklab, var(--color-surface-50) 80%, var(--color-success-100));
-  --bg-successish-dark: color-mix(in oklab, var(--color-surface-950) 80%, var(--color-success-900));
-
   --spacing: 0.22rem;
-
   --radius-base: 0.25rem;
   --radius-container: 0.25rem;
 
