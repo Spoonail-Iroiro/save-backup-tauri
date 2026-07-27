@@ -75,6 +75,7 @@ export type ProfileSummary = ProfileSummary_Serialize | ProfileSummary_Deseriali
 export type ProfileSummary_Deserialize = {
 	id: string,
 	name: string,
+	source_dir: SourcePathBuf_Deserialize,
 	created_at: string,
 	last_used_at: string,
 };
@@ -82,6 +83,7 @@ export type ProfileSummary_Deserialize = {
 export type ProfileSummary_Serialize = {
 	id: string,
 	name: string,
+	source_dir: SourcePathBuf_Serialize,
 	created_at: string,
 	last_used_at: string,
 };

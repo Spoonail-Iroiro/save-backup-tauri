@@ -13,6 +13,7 @@ use crate::core::{BackupMethod, BackupNameFormatKind};
 pub struct ProfileSummary {
     id: Uuid,
     name: String,
+    source_dir: SourcePathBuf,
     #[serde(with = "json_i64_compat")]
     #[specta(type = String)]
     created_at: i64,
@@ -26,6 +27,7 @@ impl From<&Profile> for ProfileSummary {
         ProfileSummary {
             id: value.id,
             name: value.name.clone(),
+            source_dir: value.source_dir.clone(),
             created_at: value.created_at,
             last_used_at: value.last_used_at,
         }
