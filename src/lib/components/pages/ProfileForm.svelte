@@ -63,9 +63,12 @@
 
 <main class="bg-layer1 flex h-dvh w-1/2 flex-col">
   <div class="p-main-container flex flex-row">
-    <button class="btn preset-outlined-error-500 btn-sm" onclick={() => goto(resolve('/'))}
-      >Cancel (discard changes)</button
+    <CommonButton color="error" size="btn-sm" onclick={() => goto(resolve('/'))}
+      >Cancel (discard changes)</CommonButton
     >
+    <!-- <button class="btn preset-outlined-error-500 btn-sm" onclick={() => goto(resolve('/'))}
+      >Cancel (discard changes)</button
+    > -->
   </div>
   <div class="border-b-4 border-double border-surface-500"></div>
   <!-- <div class="border-b border-surface-300-700"></div> -->
