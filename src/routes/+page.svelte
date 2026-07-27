@@ -89,51 +89,53 @@
     <div
       class="bg-layer1 p-main-container vgap-contents flex max-h-dvh min-w-3xs flex-2/5 flex-col"
     >
-      <section
-        class="p-inner-container border-outlined-container vgap-contents flex flex-col rounded-container"
-      >
-        <div>
-          <p class={['muted', 'text-xs']}>
-            {#if selected != null}Selected:{:else}{/if}
+      {#if data.summaries.length > 0}
+        <section
+          class="p-inner-container border-outlined-container vgap-contents flex flex-col rounded-container"
+        >
+          <div>
+            <p class={['muted', 'text-xs']}>
+              {#if selected != null}Selected:{:else}{/if}
+            </p>
+            <PaneTitle class={selected != null ? '' : 'text-surface-500'}
+              >{selectedProfileInfo.name}</PaneTitle
+            >
+            <p class="font-mono text-xs text-surface-500">
+              Backups for <PathText path={selectedProfileInfo.source_dir} />
+            </p>
+          </div>
+          <p>
+            <CommonButton onclick={goToBackups} size="btn-xl" disabled={selected == null}
+              ><CircleArrowRight />Go</CommonButton
+            >
           </p>
-          <PaneTitle class={selected != null ? '' : 'text-surface-500'}
-            >{selectedProfileInfo.name}</PaneTitle
-          >
-          <p class="font-mono text-xs text-surface-500">
-            Backups for <PathText path={selectedProfileInfo.source_dir} />
+          <div class="space-y-2">
+            <hr class="hr" />
+            <p class="text-sm font-medium text-surface-500">Manage Profile</p>
+          </div>
+          <p>
+            <CommonButton onclick={goToEdit} disabled={selected == null} class={buttonWidth}
+              >Edit</CommonButton
+            >
           </p>
-        </div>
-        <p>
-          <CommonButton onclick={goToBackups} size="btn-xl" disabled={selected == null}
-            ><CircleArrowRight />Go</CommonButton
-          >
-        </p>
-        <div class="space-y-2">
-          <hr class="hr" />
-          <p class="text-sm font-medium text-surface-500">Manage Profile</p>
-        </div>
-        <p>
-          <CommonButton onclick={goToEdit} disabled={selected == null} class={buttonWidth}
-            >Edit</CommonButton
-          >
-        </p>
-        <p>
-          <CommonButton
-            onclick={goToFork}
-            disabled={selected == null}
-            class={buttonWidth}
-            title="Create new profile with same source">Fork</CommonButton
-          >
-        </p>
-        <p>
-          <CommonButton
-            onclick={onDelete}
-            disabled={selected == null}
-            color="error"
-            class={buttonWidth}>Delete</CommonButton
-          >
-        </p>
-      </section>
+          <p>
+            <CommonButton
+              onclick={goToFork}
+              disabled={selected == null}
+              class={buttonWidth}
+              title="Create new profile with same source">Fork</CommonButton
+            >
+          </p>
+          <p>
+            <CommonButton
+              onclick={onDelete}
+              disabled={selected == null}
+              color="error"
+              class={buttonWidth}>Delete</CommonButton
+            >
+          </p>
+        </section>
+      {/if}
       <fieldset class="fieldset">
         <legend class="legend">Create</legend>
         <div class="vgap-contents flex flex-col">
