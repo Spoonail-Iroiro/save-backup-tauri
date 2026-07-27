@@ -158,7 +158,7 @@
           <tbody class="[&>tr]:hover:bg-surface-950-50/5 [&>tr.sel]:bg-surface-950-50/10">
             {#each backups as b (b.name)}
               <tr onclick={() => onRowClick(b)} class={[{ sel: b.name === selected?.name }]}>
-                <td>{b.name}</td>
+                <td class="wrap-anywhere">{b.name}</td>
               </tr>
             {/each}
           </tbody>
