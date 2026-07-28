@@ -24,13 +24,15 @@
       <legend class="legend">Global dialog samples</legend>
       <div class="vgap-contents flex flex-col">
         <CommonButton
-          onclick={() => confirmDialogProvider.openDialogWithDesc(confirmSample, { value: 3 })}
+          onclick={() =>
+            confirmDialogProvider.openDialog({ desc: confirmSample, data: { value: 3 } })}
           >Open confirm dialog</CommonButton
         >
-        <CommonButton onclick={() => confirmDialogProvider.openDialogWithDesc(confirmSample2)}
+        <CommonButton onclick={() => confirmDialogProvider.openDialog({ desc: confirmSample2 })}
           >Open confirm dialog (no snippet args)</CommonButton
         >
-        <CommonButton onclick={() => errorDialogProvider.openDialogWithDesc(errorSample)}
+        <CommonButton
+          onclick={() => errorDialogProvider.openDialog({ desc: errorSample, data: { value: 5 } })}
           >Open error dialog</CommonButton
         >
       </div>
