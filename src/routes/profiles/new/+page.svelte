@@ -9,19 +9,14 @@
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import AppShell from '$lib/components/AppShell.svelte';
-  import ConfirmDialog, {
-    getProvider as getConfirmDialogProvider
-  } from '$lib/components/dialog/ConfirmDialog.svelte';
-  import ErrorDialog, {
-    getProvider as getErrorDialogProvider
-  } from '$lib/components/dialog/ErrorDialog.svelte';
   import ProfileForm, { type PartialLoadData } from '$lib/components/pages/ProfileForm.svelte';
   import { commands, type ProfileCreateRequest } from '$lib/types/bindings';
+  import { getConfirmDialogContext, getErrorDialogContext } from '../../context';
 
   let processing = $state(false);
 
-  let confirmDialogProvider = $state(getConfirmDialogProvider());
-  let errorDialogProvider = $state(getErrorDialogProvider());
+  let confirmDialogProvider = getConfirmDialogContext();
+  let errorDialogProvider = getErrorDialogContext();
 
   let partialLoadData: PartialLoadData | null = $state(null);
 
@@ -38,12 +33,12 @@
       const checkResponse = await commands.checkCreateRequest(req);
 
       if (checkResponse.kind === 'ShowError') {
-        errorDialogProvider.openDialogWithDesc(checkResponse.message);
+        errorDialogProvider.openDialog({ desc: checkResponse.message });
         return;
       }
 
       if (checkResponse.kind === 'NeedConfirm') {
-        const ans = await confirmDialogProvider.openDialogWithDesc(checkResponse.message);
+        const ans = await confirmDialogProvider.openDialog({ desc: checkResponse.message });
         if (ans === 'Cancel') {
           return;
         }
@@ -51,7 +46,7 @@
 
       const result = await commands.createProfile(req);
       if (result.status === 'error') {
-        errorDialogProvider.openDialogWithDesc(result.error.message);
+        errorDialogProvider.openDialog({ desc: result.error.message });
         return;
       }
 
@@ -64,6 +59,4 @@
 
 <AppShell>
   <ProfileForm title="New Profile" onSubmit={onCreate} blockSubmit={processing} {partialLoadData} />
-  <ErrorDialog provider={errorDialogProvider} />
-  <ConfirmDialog provider={confirmDialogProvider} />
 </AppShell>

@@ -3,12 +3,6 @@
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
-  import ConfirmDialog, {
-    getProvider as getConfirmDialogProvider
-  } from '$lib/components/dialog/ConfirmDialog.svelte';
-  import ErrorDialog, {
-    getProvider as getErrorDialogProvider
-  } from '$lib/components/dialog/ErrorDialog.svelte';
   import MessageDialog, {
     getProvider as getMessageDialogProvider
   } from '$lib/components/dialog/MessageDialog.svelte';
@@ -24,6 +18,7 @@
   import ChevronRIcon from '@lucide/svelte/icons/chevron-right';
   import CheckIcon from '@lucide/svelte/icons/circle-check';
   import { Collapsible } from '@skeletonlabs/skeleton-svelte';
+  import { getConfirmDialogContext, getErrorDialogContext } from '../../../context';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -49,8 +44,8 @@
     }
   ]);
 
-  let errorDialogProvider = getErrorDialogProvider();
-  let confirmDialogProvider = getConfirmDialogProvider();
+  let errorDialogProvider = getErrorDialogContext();
+  let confirmDialogProvider = getConfirmDialogContext();
   let successDialogProvider = getMessageDialogProvider();
   let isModalScreenOpen = $state(false);
 
@@ -72,14 +67,17 @@
     let result = await commands.createNewBackupName(profile.id, saveTag === '' ? null : saveTag);
 
     if (result.status === 'error') {
-      errorDialogProvider.openDialogWithDesc(result.error.message);
+      errorDialogProvider.openDialog({ desc: result.error.message });
       return;
     }
 
     const backupName = result.data;
 
-    let ans = await confirmDialogProvider.openDialogWithDesc(backupConfirm, {
-      backupName: backupName
+    let ans = await confirmDialogProvider.openDialog({
+      desc: backupConfirm,
+      data: {
+        backupName: backupName
+      }
     });
 
     if (ans === 'Cancel') {
@@ -99,11 +97,11 @@
     let backupResult = await modalBackup();
 
     if (backupResult.status === 'error') {
-      errorDialogProvider.openDialogWithDesc(backupResult.error.message);
+      errorDialogProvider.openDialog({ desc: backupResult.error.message });
       return;
     }
 
-    // successDialogProvider.openDialogWithDesc('Backup successed!');
+    // successDialogProvider.openDialog({desc: 'Backup successed!'});
     toaster.success({
       description: `Backup ${backupName} has been taken successfully`,
       duration: 5000
@@ -119,8 +117,11 @@
     if (selected == null) return;
     let backupName = selected.name;
 
-    let ans = await confirmDialogProvider.openDialogWithDesc(restoreConfirm, {
-      backupName: backupName
+    let ans = await confirmDialogProvider.openDialog({
+      desc: restoreConfirm,
+      data: {
+        backupName: backupName
+      }
     });
     if (ans === 'Cancel') {
       return;
@@ -139,7 +140,7 @@
     let result = await modalRestore();
 
     if (result.status === 'error') {
-      errorDialogProvider.openDialogWithDesc(result.error.message);
+      errorDialogProvider.openDialog({ desc: result.error.message });
       return;
     }
 
@@ -252,8 +253,6 @@
       </div>
     </ScrollablePaneWithTitle>
   </main>
-  <ErrorDialog provider={errorDialogProvider} />
-  <ConfirmDialog provider={confirmDialogProvider} />
   <MessageDialog provider={successDialogProvider}>
     {#snippet title()}
       <CheckIcon class="inline" /> Success

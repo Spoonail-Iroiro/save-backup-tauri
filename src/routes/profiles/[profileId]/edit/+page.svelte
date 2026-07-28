@@ -2,22 +2,17 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
-  import ConfirmDialog, {
-    getProvider as getConfirmDialogProvider
-  } from '$lib/components/dialog/ConfirmDialog.svelte';
-  import ErrorDialog, {
-    getProvider as getErrorDialogProvider
-  } from '$lib/components/dialog/ErrorDialog.svelte';
   import ProfileForm from '$lib/components/pages/ProfileForm.svelte';
   import { commands, type ProfileCreateRequest } from '$lib/types/bindings';
+  import { getConfirmDialogContext, getErrorDialogContext } from '../../../context';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
 
   let processing = $state(false);
 
-  let confirmDialogProvider = $state(getConfirmDialogProvider());
-  let errorDialogProvider = $state(getErrorDialogProvider());
+  let confirmDialogProvider = getConfirmDialogContext();
+  let errorDialogProvider = getErrorDialogContext();
 
   async function onSubmit(request: ProfileCreateRequest) {
     processing = true;
@@ -25,12 +20,12 @@
       const checkResponse = await commands.checkCreateRequest(request);
 
       if (checkResponse.kind === 'ShowError') {
-        errorDialogProvider.openDialogWithDesc(checkResponse.message);
+        errorDialogProvider.openDialog({ desc: checkResponse.message });
         return;
       }
 
       if (checkResponse.kind === 'NeedConfirm') {
-        const ans = await confirmDialogProvider.openDialogWithDesc(checkResponse.message);
+        const ans = await confirmDialogProvider.openDialog({ desc: checkResponse.message });
         if (ans === 'Cancel') {
           return;
         }
@@ -38,13 +33,13 @@
 
       const updateResult = await commands.updateProfile(data.profileId, request);
       if (updateResult.status === 'error') {
-        errorDialogProvider.openDialogWithDesc(updateResult.error.message);
+        errorDialogProvider.openDialog({ desc: updateResult.error.message });
         return;
       }
 
       const updateLastUsedResult = await commands.updateLastUsed(data.profileId);
       if (updateLastUsedResult.status === 'error') {
-        errorDialogProvider.openDialogWithDesc(updateLastUsedResult.error.message);
+        errorDialogProvider.openDialog({ desc: updateLastUsedResult.error.message });
         return;
       }
 
@@ -64,6 +59,4 @@
       loadData={data.loadedRequest}
     />
   {/key}
-  <ErrorDialog provider={errorDialogProvider} />
-  <ConfirmDialog provider={confirmDialogProvider} />
 </AppShell>
