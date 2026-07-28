@@ -124,6 +124,21 @@ pub async fn update_profile(
 #[tauri::command]
 #[specta::specta]
 #[instrument(skip(app))]
+pub async fn delete_profile(app: tauri::AppHandle, id: Uuid) -> AppResult<()> {
+    log_error(|| {
+        with_service_profile_mut(&app, |service| {
+            service
+                .delete(id)
+                .context("An error occured during deleting profile")?;
+            service.save()?;
+            Ok(())
+        })
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
+#[instrument(skip(app))]
 pub async fn update_last_used(app: tauri::AppHandle, id: Uuid) -> AppResult<()> {
     log_error(|| {
         with_service_profile_mut(&app, |service| {

@@ -1,13 +1,15 @@
 <script lang="ts">
   import { dev } from '$app/environment';
-  import { goto } from '$app/navigation';
+  import { goto, invalidate } from '$app/navigation';
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
   import CommonIconButton from '$lib/components/CommonIconButton.svelte';
+  import ConfirmDialog, { getProvider } from '$lib/components/dialog/ConfirmDialog.svelte';
   import LightSwitch from '$lib/components/LightSwitch.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
   import PathText from '$lib/components/PathText.svelte';
+  import { depKeys } from '$lib/depends/keys';
   import hideDev from '$lib/dev/hide-dev.svelte';
   import HideDevSwitch from '$lib/dev/HideDevSwitch.svelte';
   import { commands, type ProfileSummary } from '$lib/types/bindings';
@@ -26,6 +28,8 @@
       selected = null;
     }
   });
+
+  let confirmDialogProvider = getProvider();
 
   let selectedProfileInfo = $derived({
     name: selected != null ? `${selected.name}` : '(Select from list)',
@@ -62,8 +66,19 @@
     // TODO
   }
 
-  function onDelete() {
-    //TODO
+  async function onDelete() {
+    if (selected == null) return;
+    let answer = await confirmDialogProvider.openDialogWithDesc(deleteConfirm, {
+      profileName: selected.name
+    });
+
+    if (answer === 'Cancel') {
+      return;
+    }
+
+    let result = await commands.deleteProfile(selected.id);
+
+    invalidate(depKeys.profiles());
   }
 
   function goToEdit() {
@@ -80,7 +95,10 @@
   }
 </script>
 
-<!-- Page content -->
+{#snippet deleteConfirm(data: { profileName: string })}
+  Profile <mark class="hi">{data.profileName}</mark> will be deleted.<br />
+  <span class="text-error-500">This operation cannot be undone.</span>
+{/snippet}
 
 <AppShell>
   <main class="flex h-dvh w-full flex-row">
@@ -171,6 +189,7 @@
       </div>
     </div>
   </main>
+  <ConfirmDialog provider={confirmDialogProvider} />
 </AppShell>
 
 <style></style>
