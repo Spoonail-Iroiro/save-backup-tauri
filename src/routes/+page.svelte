@@ -48,6 +48,17 @@
   }
 
   function goToFork() {
+    if (selected == null) return;
+    goto(resolve('/profiles/new'), {
+      state: {
+        createProfileState: {
+          partialLoadData: {
+            name: selected.name + '_fork',
+            source_dir: selected.source_dir
+          }
+        }
+      }
+    });
     // TODO
   }
 

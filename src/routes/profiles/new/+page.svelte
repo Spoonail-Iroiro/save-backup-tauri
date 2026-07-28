@@ -1,6 +1,13 @@
+<script module>
+  export type CreateProfileState = {
+    partialLoadData: PartialLoadData;
+  };
+</script>
+
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
+  import { page } from '$app/state';
   import AppShell from '$lib/components/AppShell.svelte';
   import ConfirmDialog, {
     getProvider as getConfirmDialogProvider
@@ -8,13 +15,22 @@
   import ErrorDialog, {
     getProvider as getErrorDialogProvider
   } from '$lib/components/dialog/ErrorDialog.svelte';
-  import ProfileForm from '$lib/components/pages/ProfileForm.svelte';
+  import ProfileForm, { type PartialLoadData } from '$lib/components/pages/ProfileForm.svelte';
   import { commands, type ProfileCreateRequest } from '$lib/types/bindings';
 
   let processing = $state(false);
 
   let confirmDialogProvider = $state(getConfirmDialogProvider());
   let errorDialogProvider = $state(getErrorDialogProvider());
+
+  let partialLoadData: PartialLoadData | null = $state(null);
+
+  $effect(() => {
+    const state = page.state.createProfileState;
+    if (state != null) {
+      partialLoadData = state.partialLoadData;
+    }
+  });
 
   async function onCreate(req: ProfileCreateRequest) {
     processing = true;
@@ -47,7 +63,7 @@
 </script>
 
 <AppShell>
-  <ProfileForm title="New Profile" onSubmit={onCreate} blockSubmit={processing} />
+  <ProfileForm title="New Profile" onSubmit={onCreate} blockSubmit={processing} {partialLoadData} />
   <ErrorDialog provider={errorDialogProvider} />
   <ConfirmDialog provider={confirmDialogProvider} />
 </AppShell>
