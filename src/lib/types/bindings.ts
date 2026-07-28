@@ -36,6 +36,7 @@ export const commands = {
 	errorCmdSample: () => typedError<null, ErrorResponse>(__TAURI_INVOKE("error_cmd_sample")),
 	suggestBackupNameFormat: (backupRoot: string) => typedError<BackupNameFormatKind, ErrorResponse>(__TAURI_INVOKE("suggest_backup_name_format", { backupRoot })),
 	revealProfileDir: () => typedError<null, ErrorResponse>(__TAURI_INVOKE("reveal_profile_dir")),
+	deleteProfile: (id: string) => typedError<null, ErrorResponse>(__TAURI_INVOKE("delete_profile", { id })),
 };
 
 /* Types */

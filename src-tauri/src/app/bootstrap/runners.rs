@@ -36,7 +36,8 @@ pub fn collect_tauri_commands() -> tauri_specta::Builder<Wry> {
         commands::restore_from_backup,
         commands::error_cmd_sample,
         commands::suggest_backup_name_format,
-        commands::reveal_profile_dir
+        commands::reveal_profile_dir,
+        commands::delete_profile
     ])
 }
 

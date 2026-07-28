@@ -17,10 +17,6 @@ pub struct ProfileService {
     store: Box<dyn ProfileStore>,
 }
 
-// #[derive(Error, Debug)]
-// #[error("Profile id is not unique: {}", self.0.id)]
-// pub struct UniqueIdError(pub Profile);
-
 // TODO: move to error.rs
 #[derive(Error, Debug)]
 pub enum ProfileServiceError {
@@ -28,8 +24,8 @@ pub enum ProfileServiceError {
     NotUniqueId,
     #[error("No profile with id {0}")]
     ProfileNotFound(Uuid),
-    #[error("Unknown error occured: {0}")]
-    Common(String),
+    // #[error("Unknown error occured: {0}")]
+    // Common(String),
 }
 
 impl ErrorResponsible for ProfileServiceError {}
@@ -75,15 +71,18 @@ impl ProfileService {
         id: Uuid,
         request: ProfileCreateRequest,
     ) -> Result<(), ProfileServiceError> {
-        let profile = self.profiles.get_mut(&id);
-        let Some(profile) = profile else {
-            return Err(ProfileServiceError::Common(format!(
-                "No profile with id: {id}"
-            )));
-        };
+        let profile = self.get_mut_or_err(id)?;
 
         profile.update(request);
 
+        Ok(())
+    }
+
+    pub fn delete(&mut self, id: Uuid) -> Result<(), ProfileServiceError> {
+        let removed = self.profiles.remove(&id);
+        if removed.is_none() {
+            return Err(ProfileServiceError::ProfileNotFound(id));
+        };
         Ok(())
     }
 

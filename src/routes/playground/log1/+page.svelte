@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
   import ScrollablePaneWithTitle from '$lib/components/ScrollablePaneWithTitle.svelte';
   import { getBackups } from '$lib/mock/mock-data';
   import { commands } from '$lib/types/bindings';
+  import PlaygroundLinks from '../PlaygroundLinks.svelte';
   import DialogSamples from './DialogSamples.svelte';
 
   type ButtonType = 'OK' | 'Cancel';
@@ -21,9 +21,6 @@
 <AppShell>
   {#if contentLayout === 'default'}
     <main class="bg-layer1 p-main-container vgap-contents flex h-dvh w-1/2 flex-col">
-      <p>
-        <a href={resolve('/playground')} class="anchor">Back to playground top</a>
-      </p>
       <!-- Dialog Samples -->
       <DialogSamples />
       <!-- Tauri error command test -->
@@ -32,6 +29,8 @@
       <a href="https://v2.tauri.app/plugin/dialog/" target="_blank" class="anchor"
         >Some tauri page (blank)</a
       >
+
+      <PlaygroundLinks />
     </main>
   {:else if contentLayout === 'pattern1'}
     <div class="h-dvh w-1/2 overflow-y-scroll">
