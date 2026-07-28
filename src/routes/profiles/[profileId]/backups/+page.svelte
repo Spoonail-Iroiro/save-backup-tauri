@@ -78,9 +78,9 @@
 
     const backupName = result.data;
 
-    let ans = await confirmDialogProvider.openDialogWithDesc(
-      `Backup '${backupName}' will be taken.`
-    );
+    let ans = await confirmDialogProvider.openDialogWithDesc(backupConfirm, {
+      backupName: backupName
+    });
 
     if (ans === 'Cancel') {
       return;
@@ -119,7 +119,9 @@
     if (selected == null) return;
     let backupName = selected.name;
 
-    let ans = await confirmDialogProvider.openDialogWithDesc(`Restore backup '${backupName}'?`);
+    let ans = await confirmDialogProvider.openDialogWithDesc(restoreConfirm, {
+      backupName: backupName
+    });
     if (ans === 'Cancel') {
       return;
     }
@@ -147,6 +149,14 @@
     });
   }
 </script>
+
+{#snippet backupConfirm(data: { backupName: string })}
+  Backup <mark class="hi wrap-anywhere">{data.backupName}</mark>
+  will be taken.
+{/snippet}
+{#snippet restoreConfirm(data: { backupName: string })}
+  Restore backup <mark class="hi">{data.backupName}</mark>?
+{/snippet}
 
 <AppShell>
   <main class="flex h-dvh w-full flex-row">
@@ -226,21 +236,6 @@
             {/each}
           </Collapsible.Content>
         </Collapsible>
-        <!-- <div class=" rounded-container border border-surface-200-800">
-          <header class="px-3 py-3 text-sm font-medium text-surface-900-100">▶ Path info</header>
-          {#each locations as loc, i (i)}
-            <section class="border-t border-surface-200-800 px-3 py-3">
-              <PathArea>
-                <span class="text-surface-950-50/20">
-                  {loc.name}<br />
-                </span>
-                <span class="font-mono text-surface-950-50/30">
-                  <PathText path={loc.path} />
-                </span>
-              </PathArea>
-            </section>
-          {/each}
-        </div> -->
         <hr class="hr" />
         <p>
           <CommonButton onclick={() => goto(resolve('/'))}>Back to Home</CommonButton>
@@ -257,3 +252,6 @@
   </MessageDialog>
   <ModalScreen bind:open={isModalScreenOpen} />
 </AppShell>
+
+<style lang="postcss">
+</style>
