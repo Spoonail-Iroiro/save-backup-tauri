@@ -155,7 +155,7 @@
   will be taken.
 {/snippet}
 {#snippet restoreConfirm(data: { backupName: string })}
-  Restore backup <mark class="hi">{data.backupName}</mark>?
+  Restore backup <mark class="hi wrap-anywhere">{data.backupName}</mark>?
 {/snippet}
 
 <AppShell>
@@ -201,11 +201,20 @@
           </div>
         </fieldset>
         <!-- Restore section -->
-        <fieldset class="vgap-contents fieldset flex flex-col">
+        <fieldset
+          class="fieldset"
+          disabled={selected == null}
+          class:pointer-events-none={selected == null}
+        >
           <legend class="legend">Restore</legend>
-          <div class="gap-form-button flex flex-row items-baseline justify-end">
-            <p class="muted">For selected backup:</p>
-            <CommonButton onclick={onRestore}>Restore</CommonButton>
+          <div class="vgap-contents flex flex-col">
+            <div class="">
+              <p class="muted text-sm font-medium">Selected:</p>
+              <p class="wrap-anywhere">{selected?.name ?? '-'}</p>
+            </div>
+            <div class="gap-form-button flex flex-row items-baseline justify-end">
+              <CommonButton onclick={onRestore}>Restore</CommonButton>
+            </div>
           </div>
         </fieldset>
         <!-- Locations (collapsible) -->

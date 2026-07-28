@@ -90,51 +90,41 @@
       class="bg-layer1 p-main-container vgap-contents flex max-h-dvh min-w-3xs flex-2/5 flex-col"
     >
       {#if data.summaries.length > 0}
-        <section
-          class="p-inner-container border-outlined-container vgap-contents flex flex-col rounded-container"
+        <fieldset
+          class="p-inner-container vgap-contents fieldset flex flex-col"
+          disabled={selected == null}
+          class:pointer-events-none={selected == null}
         >
           <div>
             <p class={['muted', 'text-xs']}>
               {#if selected != null}Selected:{:else}{/if}
             </p>
-            <PaneTitle class={selected != null ? '' : 'text-surface-500'}
-              >{selectedProfileInfo.name}</PaneTitle
-            >
+            <PaneTitle>{selectedProfileInfo.name}</PaneTitle>
             <p class="font-mono text-xs text-surface-500">
               Backups for <PathText path={selectedProfileInfo.source_dir} />
             </p>
           </div>
           <p>
-            <CommonButton onclick={goToBackups} size="btn-xl" disabled={selected == null}
-              ><CircleArrowRight />Go</CommonButton
-            >
+            <CommonButton onclick={goToBackups} size="btn-xl"><CircleArrowRight />Go</CommonButton>
           </p>
           <div class="space-y-2">
             <hr class="hr" />
             <p class="text-sm font-medium text-surface-500">Manage Profile</p>
           </div>
           <p>
-            <CommonButton onclick={goToEdit} disabled={selected == null} class={buttonWidth}
-              >Edit</CommonButton
-            >
+            <CommonButton onclick={goToEdit} class={buttonWidth}>Edit</CommonButton>
           </p>
           <p>
             <CommonButton
               onclick={goToFork}
-              disabled={selected == null}
               class={buttonWidth}
               title="Create new profile with same source">Fork</CommonButton
             >
           </p>
           <p>
-            <CommonButton
-              onclick={onDelete}
-              disabled={selected == null}
-              color="error"
-              class={buttonWidth}>Delete</CommonButton
-            >
+            <CommonButton onclick={onDelete} color="error" class={buttonWidth}>Delete</CommonButton>
           </p>
-        </section>
+        </fieldset>
       {/if}
       <fieldset class="fieldset">
         <legend class="legend">Create</legend>
