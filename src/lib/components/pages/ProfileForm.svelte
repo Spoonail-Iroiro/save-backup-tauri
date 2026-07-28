@@ -65,7 +65,7 @@
   });
 
   function onError(err: ErrorResponse) {
-    errorDialogProvider.openDialogWithDesc(err.message);
+    errorDialogProvider.openDialog({ desc: err.message });
   }
 
   function onSubmitLocal() {

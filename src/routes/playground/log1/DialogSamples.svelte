@@ -28,7 +28,7 @@
   let confirmProviderCustomContent = $state(getConfirmProvider());
 
   async function onOpenDialogClick() {
-    answer = await provider.openDialog('title', 'description');
+    answer = await provider.openDialog({ title: 'title', desc: 'description' });
   }
 </script>
 
@@ -47,7 +47,7 @@
     <ConfirmDialog provider={confirmProviderDefaultTitle} />
     <CommonButton
       onclick={async () =>
-        console.log(await confirmProviderDefaultTitle.openDialogWithDesc('Default title dialog'))}
+        console.log(await confirmProviderDefaultTitle.openDialog({ desc: 'Default title dialog' }))}
       >Open confirm dialog (default title)</CommonButton
     >
     <!-- Confirm dialog custom title sample -->
@@ -55,7 +55,10 @@
     <CommonButton
       onclick={async () =>
         console.log(
-          await confirmProviderCustomTitle.openDialog('Custom confirm', 'Custom title dialog')
+          await confirmProviderCustomTitle.openDialog({
+            title: 'Custom confirm',
+            desc: 'Custom title dialog'
+          })
         )}>Open confirm dialog (custom title)</CommonButton
     >
     <!-- Confirm dialog custom content sample -->
@@ -71,7 +74,10 @@
     <CommonButton
       onclick={async () =>
         console.log(
-          await confirmProviderCustomContent.openDialogWithDesc(customContent, { foo: 'Foo' })
+          await confirmProviderCustomContent.openDialog({
+            desc: customContent,
+            data: { foo: 'Foo' }
+          })
         )}>Open confirm dialog (custom content)</CommonButton
     >
   </div>

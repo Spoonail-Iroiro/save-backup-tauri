@@ -17,6 +17,9 @@
 {#snippet errorSample(data: { value: number })}
   Error: <mark class="hi">{data.value}</mark>
 {/snippet}
+{#snippet errorSample2()}
+  Error: <mark class="hi">No snippet args</mark>
+{/snippet}
 
 <AppShell>
   <main class="bg-layer1 p-main-container vgap-contents flex h-dvh w-1/2 flex-col overflow-auto">
@@ -34,6 +37,13 @@
         <CommonButton
           onclick={() => errorDialogProvider.openDialog({ desc: errorSample, data: { value: 5 } })}
           >Open error dialog</CommonButton
+        >
+        <CommonButton
+          onclick={() =>
+            errorDialogProvider.openDialog({
+              title: 'Error!!!',
+              desc: errorSample2
+            })}>Open error dialog (custom title)</CommonButton
         >
       </div>
     </fieldset>

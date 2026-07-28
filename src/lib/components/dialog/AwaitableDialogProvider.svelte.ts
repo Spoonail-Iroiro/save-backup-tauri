@@ -31,21 +31,6 @@ export class AwaitableDialogProvider<T extends string> {
     return await prom;
   }
 
-  public async openDialogWithDesc<V>(description?: Description<V>['desc'], data?: V): Promise<T> {
-    if (typeof description == 'string') {
-      return await this.openDialog({
-        desc: description
-      });
-    } else if (description == null || data == null) {
-      return await this.openDialog({}); // Currently this short-hand can't accept no-arg snippet
-    } else {
-      return await this.openDialog({
-        desc: description,
-        data: data
-      });
-    }
-  }
-
   // onAnswer handler
   public onAnswer(button: T) {
     this.dialogClosedPromiseHandler?.resolve(button);

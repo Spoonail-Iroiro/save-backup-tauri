@@ -69,8 +69,11 @@
 
   async function onDelete() {
     if (selected == null) return;
-    let answer = await confirmDialogProvider.openDialogWithDesc(deleteConfirm, {
-      profileName: selected.name
+    let answer = await confirmDialogProvider.openDialog({
+      desc: deleteConfirm,
+      data: {
+        profileName: selected.name
+      }
     });
 
     if (answer === 'Cancel') {
@@ -80,7 +83,7 @@
     let result = await commands.deleteProfile(selected.id);
 
     if (result.status === 'error') {
-      errorDialogProvider.openDialogWithDesc(result.error.message);
+      errorDialogProvider.openDialog({ desc: result.error.message });
       return;
     }
 

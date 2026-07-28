@@ -72,14 +72,17 @@
     let result = await commands.createNewBackupName(profile.id, saveTag === '' ? null : saveTag);
 
     if (result.status === 'error') {
-      errorDialogProvider.openDialogWithDesc(result.error.message);
+      errorDialogProvider.openDialog({ desc: result.error.message });
       return;
     }
 
     const backupName = result.data;
 
-    let ans = await confirmDialogProvider.openDialogWithDesc(backupConfirm, {
-      backupName: backupName
+    let ans = await confirmDialogProvider.openDialog({
+      desc: backupConfirm,
+      data: {
+        backupName: backupName
+      }
     });
 
     if (ans === 'Cancel') {
@@ -99,11 +102,11 @@
     let backupResult = await modalBackup();
 
     if (backupResult.status === 'error') {
-      errorDialogProvider.openDialogWithDesc(backupResult.error.message);
+      errorDialogProvider.openDialog({ desc: backupResult.error.message });
       return;
     }
 
-    // successDialogProvider.openDialogWithDesc('Backup successed!');
+    // successDialogProvider.openDialog({desc: 'Backup successed!'});
     toaster.success({
       description: `Backup ${backupName} has been taken successfully`,
       duration: 5000
@@ -119,8 +122,11 @@
     if (selected == null) return;
     let backupName = selected.name;
 
-    let ans = await confirmDialogProvider.openDialogWithDesc(restoreConfirm, {
-      backupName: backupName
+    let ans = await confirmDialogProvider.openDialog({
+      desc: restoreConfirm,
+      data: {
+        backupName: backupName
+      }
     });
     if (ans === 'Cancel') {
       return;
@@ -139,7 +145,7 @@
     let result = await modalRestore();
 
     if (result.status === 'error') {
-      errorDialogProvider.openDialogWithDesc(result.error.message);
+      errorDialogProvider.openDialog({ desc: result.error.message });
       return;
     }
 

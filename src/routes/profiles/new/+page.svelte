@@ -38,12 +38,12 @@
       const checkResponse = await commands.checkCreateRequest(req);
 
       if (checkResponse.kind === 'ShowError') {
-        errorDialogProvider.openDialogWithDesc(checkResponse.message);
+        errorDialogProvider.openDialog({ desc: checkResponse.message });
         return;
       }
 
       if (checkResponse.kind === 'NeedConfirm') {
-        const ans = await confirmDialogProvider.openDialogWithDesc(checkResponse.message);
+        const ans = await confirmDialogProvider.openDialog({ desc: checkResponse.message });
         if (ans === 'Cancel') {
           return;
         }
@@ -51,7 +51,7 @@
 
       const result = await commands.createProfile(req);
       if (result.status === 'error') {
-        errorDialogProvider.openDialogWithDesc(result.error.message);
+        errorDialogProvider.openDialog({ desc: result.error.message });
         return;
       }
 
