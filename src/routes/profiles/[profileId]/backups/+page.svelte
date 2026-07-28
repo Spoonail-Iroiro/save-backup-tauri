@@ -20,7 +20,10 @@
   import { depKeys } from '$lib/depends/keys';
   import { toaster } from '$lib/singleton/toaster';
   import { commands } from '$lib/types/bindings';
+  import ChevronDIcon from '@lucide/svelte/icons/chevron-down';
+  import ChevronRIcon from '@lucide/svelte/icons/chevron-right';
   import CheckIcon from '@lucide/svelte/icons/circle-check';
+  import { Collapsible } from '@skeletonlabs/skeleton-svelte';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -30,6 +33,21 @@
       name: b
     }))
   );
+
+  let locations = $derived([
+    {
+      name: 'Source',
+      path: data.profile?.source_dir ?? ''
+    },
+    {
+      name: 'Backup root',
+      path: data.profile?.backup_root ?? ''
+    },
+    {
+      name: 'Restore',
+      path: data.profile?.restore_dir ?? ''
+    }
+  ]);
 
   let errorDialogProvider = getErrorDialogProvider();
   let confirmDialogProvider = getConfirmDialogProvider();
@@ -60,9 +78,9 @@
 
     const backupName = result.data;
 
-    let ans = await confirmDialogProvider.openDialogWithDesc(
-      `Backup '${backupName}' will be taken.`
-    );
+    let ans = await confirmDialogProvider.openDialogWithDesc(backupConfirm, {
+      backupName: backupName
+    });
 
     if (ans === 'Cancel') {
       return;
@@ -101,7 +119,9 @@
     if (selected == null) return;
     let backupName = selected.name;
 
-    let ans = await confirmDialogProvider.openDialogWithDesc(`Restore backup '${backupName}'?`);
+    let ans = await confirmDialogProvider.openDialogWithDesc(restoreConfirm, {
+      backupName: backupName
+    });
     if (ans === 'Cancel') {
       return;
     }
@@ -130,6 +150,14 @@
   }
 </script>
 
+{#snippet backupConfirm(data: { backupName: string })}
+  Backup <mark class="hi wrap-anywhere">{data.backupName}</mark>
+  will be taken.
+{/snippet}
+{#snippet restoreConfirm(data: { backupName: string })}
+  Restore backup <mark class="hi wrap-anywhere">{data.backupName}</mark>?
+{/snippet}
+
 <AppShell>
   <main class="flex h-dvh w-full flex-row">
     <!-- Left pane -->
@@ -140,7 +168,7 @@
           <tbody class="[&>tr]:hover:bg-surface-950-50/5 [&>tr.sel]:bg-surface-950-50/10">
             {#each backups as b (b.name)}
               <tr onclick={() => onRowClick(b)} class={[{ sel: b.name === selected?.name }]}>
-                <td>{b.name}</td>
+                <td class="wrap-anywhere">{b.name}</td>
               </tr>
             {/each}
           </tbody>
@@ -173,30 +201,50 @@
           </div>
         </fieldset>
         <!-- Restore section -->
-        <fieldset class="vgap-contents fieldset flex flex-col">
+        <fieldset
+          class="fieldset"
+          disabled={selected == null}
+          class:pointer-events-none={selected == null}
+        >
           <legend class="legend">Restore</legend>
-          <div class="gap-form-button flex flex-row items-baseline justify-end">
-            <p class="muted">For selected backup:</p>
-            <CommonButton onclick={onRestore}>Restore</CommonButton>
+          <div class="vgap-contents flex flex-col">
+            <div class="">
+              <p class="muted text-sm font-medium">Selected:</p>
+              <p class="wrap-anywhere">{selected?.name ?? '-'}</p>
+            </div>
+            <div class="gap-form-button flex flex-row items-baseline justify-end">
+              <CommonButton onclick={onRestore}>Restore</CommonButton>
+            </div>
           </div>
         </fieldset>
-        <!-- Path info -->
-        <PathArea>
-          Source:<br />
-          <PathText path={data.profile?.source_dir ?? ''} />
-        </PathArea>
-        <PathArea>
-          Backup Root:<br />
-          <PathText path={data.profile?.backup_root ?? ''} />
-        </PathArea>
-        <PathArea>
-          Restore:<br />
-          <PathText path={data.profile?.restore_dir ?? ''} />
-        </PathArea>
-        <!-- <PathArea>
-          Test text:<br />
-          {data.profile?.backup_root.replaceAll('-', 'a') ?? ''}
-        </PathArea> -->
+        <!-- Locations (collapsible) -->
+        <Collapsible class="border-outlined-container gap-0 rounded-container">
+          <div class="flex w-full flex-row bg-surface-100 px-3 py-2 dark:bg-surface-800">
+            <Collapsible.Trigger
+              class="text-sm font-medium text-surface-700-300 hover:text-surface-500"
+            >
+              <Collapsible.Indicator class="group flex flex-row items-center gap-1">
+                <ChevronRIcon class="block size-elem-base group-data-[state=open]:hidden" />
+                <ChevronDIcon class="hidden size-elem-base group-data-[state=open]:block" />
+                <span>Locations</span>
+              </Collapsible.Indicator>
+            </Collapsible.Trigger>
+          </div>
+          <Collapsible.Content>
+            {#each locations as loc, i (i)}
+              <section class="p-inner-container border-t border-surface-200-800">
+                <PathArea>
+                  <span class="font-medium text-surface-500">
+                    {loc.name}<br />
+                  </span>
+                  <span class="font-mono text-surface-700-300">
+                    <PathText path={loc.path} />
+                  </span>
+                </PathArea>
+              </section>
+            {/each}
+          </Collapsible.Content>
+        </Collapsible>
         <hr class="hr" />
         <p>
           <CommonButton onclick={() => goto(resolve('/'))}>Back to Home</CommonButton>
@@ -213,3 +261,6 @@
   </MessageDialog>
   <ModalScreen bind:open={isModalScreenOpen} />
 </AppShell>
+
+<style lang="postcss">
+</style>

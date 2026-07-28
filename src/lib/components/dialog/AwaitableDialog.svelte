@@ -23,12 +23,14 @@
 {/snippet}
 
 {#snippet childrenForBase()}
-  {#if children == null}
+  {#if provider.description == null}
+    {@render children?.()}
+  {:else if typeof provider.description === 'string'}
     <div class="whitespace-pre-line">
       {provider.description}
     </div>
   {:else}
-    {@render children()}
+    {@render provider.description(provider.data)}
   {/if}
 {/snippet}
 
