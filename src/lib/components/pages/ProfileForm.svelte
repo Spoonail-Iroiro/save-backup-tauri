@@ -1,3 +1,10 @@
+<script module>
+  export type PartialLoadData = {
+    name: string;
+    source_dir: string;
+  };
+</script>
+
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -13,12 +20,19 @@
   import ErrorDialog, { getProvider } from '../dialog/ErrorDialog.svelte';
   import ScrollablePaneWithTitle from '../ScrollablePaneWithTitle.svelte';
 
-  let { title: pageTitle, onSubmit, loadData = null, blockSubmit = false }: PropType = $props();
+  let {
+    title: pageTitle,
+    onSubmit,
+    loadData = null,
+    partialLoadData = null,
+    blockSubmit = false
+  }: PropType = $props();
 
   type PropType = {
     title: string;
     onSubmit: (request: ProfileCreateRequest) => void;
     loadData?: ProfileCreateRequest | null;
+    partialLoadData?: PartialLoadData | null;
     // Control
     blockSubmit?: boolean;
   };
@@ -32,6 +46,12 @@
   let backupNameFormat = $state(backupNameFormats[0]);
 
   let errorDialogProvider = $state(getProvider());
+  $effect(() => {
+    if (partialLoadData != null) {
+      source = partialLoadData.source_dir;
+      name = partialLoadData.name;
+    }
+  });
 
   onMount(() => {
     if (loadData != null) {
