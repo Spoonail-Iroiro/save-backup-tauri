@@ -5,7 +5,6 @@
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
   import CommonIconButton from '$lib/components/CommonIconButton.svelte';
-  import ConfirmDialog, { getProvider } from '$lib/components/dialog/ConfirmDialog.svelte';
   import LightSwitch from '$lib/components/LightSwitch.svelte';
   import PaneTitle from '$lib/components/PaneTitle.svelte';
   import PathText from '$lib/components/PathText.svelte';
@@ -16,6 +15,7 @@
   import CircleArrowRight from '@lucide/svelte/icons/circle-arrow-right';
   import FolderOpenIcon from '@lucide/svelte/icons/folder-open';
   import type { PageProps } from './$types';
+  import { getConfirmDialogContext, getErrorDialogContext } from './context';
 
   let { data }: PageProps = $props();
 
@@ -29,7 +29,8 @@
     }
   });
 
-  let confirmDialogProvider = getProvider();
+  let confirmDialogProvider = getConfirmDialogContext();
+  let errorDialogProvider = getErrorDialogContext();
 
   let selectedProfileInfo = $derived({
     name: selected != null ? `${selected.name}` : '(Select from list)',
@@ -77,6 +78,11 @@
     }
 
     let result = await commands.deleteProfile(selected.id);
+
+    if (result.status === 'error') {
+      errorDialogProvider.openDialogWithDesc(result.error.message);
+      return;
+    }
 
     invalidate(depKeys.profiles());
   }
@@ -189,7 +195,6 @@
       </div>
     </div>
   </main>
-  <ConfirmDialog provider={confirmDialogProvider} />
 </AppShell>
 
 <style></style>
