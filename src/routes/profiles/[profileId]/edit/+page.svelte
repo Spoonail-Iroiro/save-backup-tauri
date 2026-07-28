@@ -2,22 +2,17 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
-  import ConfirmDialog, {
-    getProvider as getConfirmDialogProvider
-  } from '$lib/components/dialog/ConfirmDialog.svelte';
-  import ErrorDialog, {
-    getProvider as getErrorDialogProvider
-  } from '$lib/components/dialog/ErrorDialog.svelte';
   import ProfileForm from '$lib/components/pages/ProfileForm.svelte';
   import { commands, type ProfileCreateRequest } from '$lib/types/bindings';
+  import { getConfirmDialogContext, getErrorDialogContext } from '../../../context';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
 
   let processing = $state(false);
 
-  let confirmDialogProvider = $state(getConfirmDialogProvider());
-  let errorDialogProvider = $state(getErrorDialogProvider());
+  let confirmDialogProvider = getConfirmDialogContext();
+  let errorDialogProvider = getErrorDialogContext();
 
   async function onSubmit(request: ProfileCreateRequest) {
     processing = true;
@@ -64,6 +59,4 @@
       loadData={data.loadedRequest}
     />
   {/key}
-  <ErrorDialog provider={errorDialogProvider} />
-  <ConfirmDialog provider={confirmDialogProvider} />
 </AppShell>

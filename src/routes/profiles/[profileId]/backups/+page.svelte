@@ -3,12 +3,6 @@
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
-  import ConfirmDialog, {
-    getProvider as getConfirmDialogProvider
-  } from '$lib/components/dialog/ConfirmDialog.svelte';
-  import ErrorDialog, {
-    getProvider as getErrorDialogProvider
-  } from '$lib/components/dialog/ErrorDialog.svelte';
   import MessageDialog, {
     getProvider as getMessageDialogProvider
   } from '$lib/components/dialog/MessageDialog.svelte';
@@ -24,6 +18,7 @@
   import ChevronRIcon from '@lucide/svelte/icons/chevron-right';
   import CheckIcon from '@lucide/svelte/icons/circle-check';
   import { Collapsible } from '@skeletonlabs/skeleton-svelte';
+  import { getConfirmDialogContext, getErrorDialogContext } from '../../../context';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -49,8 +44,8 @@
     }
   ]);
 
-  let errorDialogProvider = getErrorDialogProvider();
-  let confirmDialogProvider = getConfirmDialogProvider();
+  let errorDialogProvider = getErrorDialogContext();
+  let confirmDialogProvider = getConfirmDialogContext();
   let successDialogProvider = getMessageDialogProvider();
   let isModalScreenOpen = $state(false);
 
@@ -258,8 +253,6 @@
       </div>
     </ScrollablePaneWithTitle>
   </main>
-  <ErrorDialog provider={errorDialogProvider} />
-  <ConfirmDialog provider={confirmDialogProvider} />
   <MessageDialog provider={successDialogProvider}>
     {#snippet title()}
       <CheckIcon class="inline" /> Success
