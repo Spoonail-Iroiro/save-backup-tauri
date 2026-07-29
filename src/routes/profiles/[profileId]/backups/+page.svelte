@@ -3,6 +3,7 @@
   import { resolve } from '$app/paths';
   import AppShell from '$lib/components/AppShell.svelte';
   import CommonButton from '$lib/components/CommonButton.svelte';
+  import CommonIconButton from '$lib/components/CommonIconButton.svelte';
   import MessageDialog, {
     getProvider as getMessageDialogProvider
   } from '$lib/components/dialog/MessageDialog.svelte';
@@ -17,6 +18,7 @@
   import ChevronDIcon from '@lucide/svelte/icons/chevron-down';
   import ChevronRIcon from '@lucide/svelte/icons/chevron-right';
   import CheckIcon from '@lucide/svelte/icons/circle-check';
+  import FolderIcon from '@lucide/svelte/icons/folder-open';
   import { Collapsible } from '@skeletonlabs/skeleton-svelte';
   import { getConfirmDialogContext, getErrorDialogContext } from '../../../context';
   import type { PageProps } from './$types';
@@ -235,9 +237,23 @@
             {#each locations as loc, i (i)}
               <section class="p-inner-container border-t border-surface-200-800">
                 <PathArea>
-                  <span class="font-medium text-surface-500">
-                    {loc.name}<br />
-                  </span>
+                  <div class="hgap-common flex flex-row items-center">
+                    <span class="font-medium text-surface-500">
+                      {loc.name}<br />
+                    </span>
+                    <CommonIconButton
+                      size="btn-icon-sm p-1 text-surface-700-300"
+                      onclick={async () => {
+                        const result = await commands.revealPath(loc.path);
+                        if (result.status === 'error') {
+                          errorDialogProvider.openDialog({ desc: result.error.message });
+                          return;
+                        }
+                      }}
+                    >
+                      <FolderIcon />
+                    </CommonIconButton>
+                  </div>
                   <span class="font-mono text-surface-700-300">
                     <PathText path={loc.path} />
                   </span>
