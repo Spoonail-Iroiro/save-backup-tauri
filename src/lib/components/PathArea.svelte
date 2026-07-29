@@ -2,6 +2,6 @@
   let { children } = $props();
 </script>
 
-<p class="overflow-hidden text-sm text-surface-950-50/30">
+<p class="overflow-hidden text-sm">
   {@render children()}
 </p>

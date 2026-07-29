@@ -271,6 +271,17 @@ pub async fn reveal_profile_dir(app: tauri::AppHandle) -> AppResult<()> {
 
 #[tauri::command]
 #[specta::specta]
+#[instrument(skip(app))]
+pub async fn reveal_path(app: tauri::AppHandle, path: PathBuf) -> AppResult<()> {
+    log_error(|| {
+        app.opener()
+            .reveal_item_in_dir(&path)
+            .with_context(|| format!("Failed to reveal path: {}", &path.display()))
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
 #[instrument]
 pub async fn error_cmd_sample() -> AppResult<()> {
     log_error(|| {
