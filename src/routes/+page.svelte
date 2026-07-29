@@ -46,6 +46,19 @@
   async function goToBackups() {
     if (selected == null) return;
 
+    let sanityResult = await commands.checkProfileSanityForUse(selected.id);
+    if (sanityResult.status === 'error') {
+      errorDialogProvider.openDialog({ desc: sanityResult.error.message });
+      return;
+    } else {
+      if (sanityResult.data.kind !== 'Ok') {
+        errorDialogProvider.openDialog({
+          desc: 'Failed to show backups:\n' + sanityResult.data.message
+        });
+        return;
+      }
+    }
+
     let result = await commands.updateLastUsed(selected.id);
     if (result.status === 'error') {
       errorDialogProvider.openDialog({ desc: result.error.message });

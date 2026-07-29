@@ -31,14 +31,15 @@ pub fn collect_tauri_commands() -> tauri_specta::Builder<Wry> {
         commands::update_last_used,
         commands::select_directory,
         commands::list_backup_names,
+        commands::check_profile_sanity_for_use,
         commands::create_new_backup_name,
         commands::take_backup,
         commands::restore_from_backup,
         commands::error_cmd_sample,
         commands::suggest_backup_name_format,
         commands::reveal_profile_dir,
+        commands::reveal_path,
         commands::delete_profile,
-        commands::reveal_path
     ])
 }
 

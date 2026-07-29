@@ -57,6 +57,19 @@ impl From<ProfileCreateRequest> for Profile {
     }
 }
 
+impl From<Profile> for ProfileCreateRequest {
+    fn from(profile: Profile) -> Self {
+        Self {
+            name: profile.name,
+            source_dir: profile.source_dir,
+            backup_root: profile.backup_root,
+            restore_dir: profile.restore_dir,
+            backup_name_format: profile.backup_name_format,
+            backup_method: profile.backup_method,
+        }
+    }
+}
+
 // #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 // pub struct ProfileUpdateRequest {
 //     pub name: String,

@@ -30,14 +30,15 @@ export const commands = {
 	updateLastUsed: (id: string) => typedError<null, ErrorResponse>(__TAURI_INVOKE("update_last_used", { id })),
 	selectDirectory: () => typedError<string | null, ErrorResponse>(__TAURI_INVOKE("select_directory")),
 	listBackupNames: (profileId: string) => typedError<string[], ErrorResponse>(__TAURI_INVOKE("list_backup_names", { profileId })),
+	checkProfileSanityForUse: (profileId: string) => typedError<RequiredAction, ErrorResponse>(__TAURI_INVOKE("check_profile_sanity_for_use", { profileId })),
 	createNewBackupName: (profileId: string, memo: string | null) => typedError<string, ErrorResponse>(__TAURI_INVOKE("create_new_backup_name", { profileId, memo })),
 	takeBackup: (profileId: string, backupName: string) => typedError<null, ErrorResponse>(__TAURI_INVOKE("take_backup", { profileId, backupName })),
 	restoreFromBackup: (profileId: string, backupName: string) => typedError<null, ErrorResponse>(__TAURI_INVOKE("restore_from_backup", { profileId, backupName })),
 	errorCmdSample: () => typedError<null, ErrorResponse>(__TAURI_INVOKE("error_cmd_sample")),
 	suggestBackupNameFormat: (backupRoot: string) => typedError<BackupNameFormatKind, ErrorResponse>(__TAURI_INVOKE("suggest_backup_name_format", { backupRoot })),
 	revealProfileDir: () => typedError<null, ErrorResponse>(__TAURI_INVOKE("reveal_profile_dir")),
-	deleteProfile: (id: string) => typedError<null, ErrorResponse>(__TAURI_INVOKE("delete_profile", { id })),
 	revealPath: (path: string) => typedError<null, ErrorResponse>(__TAURI_INVOKE("reveal_path", { path })),
+	deleteProfile: (id: string) => typedError<null, ErrorResponse>(__TAURI_INVOKE("delete_profile", { id })),
 };
 
 /* Types */

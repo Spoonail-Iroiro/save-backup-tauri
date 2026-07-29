@@ -1,4 +1,4 @@
-use std::{collections::HashMap, path::Path};
+use std::collections::HashMap;
 
 use uuid::Uuid;
 
@@ -8,7 +8,7 @@ use crate::app::{
         store::{ProfileStore, StoreError},
         ProfileCreateRequest, ProfileSummary,
     },
-    ErrorResponsible, RequiredAction,
+    ErrorResponsible,
 };
 use thiserror::Error;
 
@@ -134,53 +134,6 @@ impl ProfileService {
 
     pub fn backup(&mut self) -> Result<(), StoreError> {
         self.store.backup()
-    }
-
-    fn check_directory(name: &str, dir_path: &Path) -> RequiredAction {
-        if !dir_path.has_root() {
-            return RequiredAction::ShowError(format!("{name} is not an absolute path."));
-        }
-
-        if !dir_path.is_dir() {
-            return RequiredAction::NeedConfirm(format!(
-                "{name} doesn't exist, or not a directory."
-            ));
-        }
-
-        // TODO: check path can be UTF-8 (only source dir?)
-
-        RequiredAction::Ok
-    }
-
-    pub fn check_create_request(&self, request: ProfileCreateRequest) -> RequiredAction {
-        if request.name.is_empty() {
-            return RequiredAction::ShowError("Name shouldn't be empty.".to_string());
-        }
-
-        let source_result = Self::check_directory("Source directory", request.source_dir.get());
-        let backup_root_result = Self::check_directory("Backup root", &request.backup_root);
-        let restore_result = Self::check_directory("Restore directory", &request.restore_dir);
-
-        let mut confirm = String::new();
-
-        for result in [source_result, backup_root_result, restore_result] {
-            match &result {
-                RequiredAction::ShowError(_) => return result,
-                RequiredAction::NeedConfirm(message) => {
-                    confirm.push_str(&format!("- {}\n", message))
-                }
-                RequiredAction::Ok => (),
-            }
-        }
-
-        // When at least one of them needs confirm
-        if !confirm.is_empty() {
-            confirm.push_str("Proceed anyway?");
-            return RequiredAction::NeedConfirm(confirm);
-        }
-
-        // RequiredAction::NeedConfirm("Confirm test".to_string())
-        RequiredAction::Ok
     }
 }
 

@@ -10,7 +10,10 @@ use crate::{
     app::{
         bootstrap::SharedConfigService,
         consts,
-        profile::{Profile, ProfileCreateRequest, ProfileService, ProfileSummary},
+        profile::{
+            self, check_sanity_for_use, Profile, ProfileCreateRequest, ProfileService,
+            ProfileSummary,
+        },
         util::select_directory_utf8,
         ErrorResponse, RequiredAction, SharedProfileService,
     },
@@ -66,26 +69,14 @@ pub async fn get_profile_as_update_request(
 ) -> Option<ProfileCreateRequest> {
     with_service_profile(&app, |service| {
         let profile = service.get(id).cloned()?;
-        let req = ProfileCreateRequest {
-            name: profile.name,
-            source_dir: profile.source_dir,
-            backup_root: profile.backup_root,
-            restore_dir: profile.restore_dir,
-            backup_name_format: profile.backup_name_format,
-            backup_method: profile.backup_method,
-        };
-        Some(req)
+        Some(profile.into())
     })
 }
 
 #[tauri::command]
 #[specta::specta]
-#[instrument(skip(app))]
-pub async fn check_create_request(
-    app: tauri::AppHandle,
-    request: ProfileCreateRequest,
-) -> RequiredAction {
-    with_service_profile_mut(&app, |service| service.check_create_request(request))
+pub async fn check_create_request(request: ProfileCreateRequest) -> RequiredAction {
+    profile::check_create_request(request)
 }
 
 #[tauri::command]
@@ -166,6 +157,24 @@ pub async fn select_directory(app: tauri::AppHandle) -> AppResult<Option<PathBuf
 #[instrument]
 pub async fn suggest_backup_name_format(backup_root: &Path) -> AppResult<BackupNameFormatKind> {
     log_error(|| facade::suggest_backup_name_format_kind(backup_root))
+}
+
+#[tauri::command]
+#[specta::specta]
+#[instrument(skip(app))]
+pub async fn check_profile_sanity_for_use(
+    app: tauri::AppHandle,
+    profile_id: Uuid,
+) -> AppResult<RequiredAction> {
+    log_error(|| {
+        with_service_profile(&app, |service| {
+            let profile = service
+                .get_or_err(profile_id)
+                .context("Failed to get profile")?;
+
+            Ok(check_sanity_for_use(profile))
+        })
+    })
 }
 
 #[tauri::command]
