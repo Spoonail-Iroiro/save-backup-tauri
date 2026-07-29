@@ -43,8 +43,15 @@
     selected = profile;
   }
 
-  function goToBackups() {
+  async function goToBackups() {
     if (selected == null) return;
+
+    let result = await commands.updateLastUsed(selected.id);
+    if (result.status === 'error') {
+      errorDialogProvider.openDialog({ desc: result.error.message });
+      return;
+    }
+
     goto(resolve(`/profiles/${selected.id}/backups`));
   }
 
