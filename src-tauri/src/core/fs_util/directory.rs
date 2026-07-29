@@ -56,6 +56,10 @@ pub fn create_dir_p(path: &Path) -> Result<(), FSError> {
     }
 }
 
+pub fn descendant_exist_simple(a: &Path, b: &Path) -> bool {
+    a.starts_with(b) || b.starts_with(a)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

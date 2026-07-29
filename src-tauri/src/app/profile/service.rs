@@ -3,12 +3,15 @@ use std::{collections::HashMap, path::Path};
 use uuid::Uuid;
 
 use super::model::Profile;
-use crate::app::{
-    profile::{
-        store::{ProfileStore, StoreError},
-        ProfileCreateRequest, ProfileSummary,
+use crate::{
+    app::{
+        profile::{
+            store::{ProfileStore, StoreError},
+            ProfileCreateRequest, ProfileSummary,
+        },
+        ErrorResponsible, RequiredAction,
     },
-    ErrorResponsible, RequiredAction,
+    core::fs_util::descendant_exist_simple,
 };
 use thiserror::Error;
 
@@ -147,7 +150,18 @@ impl ProfileService {
             ));
         }
 
-        // TODO: check path can be UTF-8 (only source dir?)
+        RequiredAction::Ok
+    }
+
+    fn check_directory_relation(a: &Path, b: &Path, name: &str) -> RequiredAction {
+        if descendant_exist_simple(a, b) {
+            return RequiredAction::ShowError(format!(
+                "{} must not be the same directory or nested within each other:\n{}\n{}",
+                name,
+                a.display(),
+                b.display()
+            ));
+        }
 
         RequiredAction::Ok
     }
@@ -157,29 +171,48 @@ impl ProfileService {
             return RequiredAction::ShowError("Name shouldn't be empty.".to_string());
         }
 
-        let source_result = Self::check_directory("Source directory", request.source_dir.get());
-        let backup_root_result = Self::check_directory("Backup root", &request.backup_root);
-        let restore_result = Self::check_directory("Restore directory", &request.restore_dir);
+        let relation_results = [
+            Self::check_directory_relation(
+                request.source_dir.get(),
+                &request.backup_root,
+                "Source directory and Backup root",
+            ),
+            Self::check_directory_relation(
+                &request.backup_root,
+                &request.restore_dir,
+                "Backup root and Restore directory",
+            ),
+            Self::check_directory_relation(
+                &request.restore_dir,
+                request.source_dir.get(),
+                "Restore directory and Source directory",
+            ),
+        ];
 
-        let mut confirm = String::new();
+        let relation_result = RequiredAction::aggregate_no_cofirm(&relation_results);
 
-        for result in [source_result, backup_root_result, restore_result] {
-            match &result {
-                RequiredAction::ShowError(_) => return result,
-                RequiredAction::NeedConfirm(message) => {
-                    confirm.push_str(&format!("- {}\n", message))
-                }
-                RequiredAction::Ok => (),
+        if !relation_result.is_ok() {
+            return relation_result;
+        }
+
+        let directory_results = [
+            Self::check_directory("Source directory", request.source_dir.get()),
+            Self::check_directory("Backup root", &request.backup_root),
+            Self::check_directory("Restore directory", &request.restore_dir),
+        ];
+
+        let directory_result = RequiredAction::aggregate(&directory_results, |messages| {
+            let mut confirm = String::new();
+            for message in messages {
+                confirm.push_str(&format!("- {}\n", message))
             }
+            confirm
+        });
+
+        if !directory_result.is_ok() {
+            return directory_result;
         }
 
-        // When at least one of them needs confirm
-        if !confirm.is_empty() {
-            confirm.push_str("Proceed anyway?");
-            return RequiredAction::NeedConfirm(confirm);
-        }
-
-        // RequiredAction::NeedConfirm("Confirm test".to_string())
         RequiredAction::Ok
     }
 }
