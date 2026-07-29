@@ -1,17 +1,14 @@
-use std::{collections::HashMap, path::Path};
+use std::collections::HashMap;
 
 use uuid::Uuid;
 
 use super::model::Profile;
-use crate::{
-    app::{
-        profile::{
-            store::{ProfileStore, StoreError},
-            ProfileCreateRequest, ProfileSummary,
-        },
-        ErrorResponsible, RequiredAction,
+use crate::app::{
+    profile::{
+        store::{ProfileStore, StoreError},
+        ProfileCreateRequest, ProfileSummary,
     },
-    core::fs_util::descendant_exist_simple,
+    ErrorResponsible,
 };
 use thiserror::Error;
 
@@ -137,83 +134,6 @@ impl ProfileService {
 
     pub fn backup(&mut self) -> Result<(), StoreError> {
         self.store.backup()
-    }
-
-    fn check_directory(name: &str, dir_path: &Path) -> RequiredAction {
-        if !dir_path.has_root() {
-            return RequiredAction::ShowError(format!("{name} is not an absolute path."));
-        }
-
-        if !dir_path.is_dir() {
-            return RequiredAction::NeedConfirm(format!(
-                "{name} doesn't exist, or not a directory."
-            ));
-        }
-
-        RequiredAction::Ok
-    }
-
-    fn check_directory_relation(a: &Path, b: &Path, name: &str) -> RequiredAction {
-        if descendant_exist_simple(a, b) {
-            return RequiredAction::ShowError(format!(
-                "{} must not be the same directory or nested within each other:\n{}\n{}",
-                name,
-                a.display(),
-                b.display()
-            ));
-        }
-
-        RequiredAction::Ok
-    }
-
-    pub fn check_create_request(&self, request: ProfileCreateRequest) -> RequiredAction {
-        if request.name.is_empty() {
-            return RequiredAction::ShowError("Name shouldn't be empty.".to_string());
-        }
-
-        let relation_results = [
-            Self::check_directory_relation(
-                request.source_dir.get(),
-                &request.backup_root,
-                "Source directory and Backup root",
-            ),
-            Self::check_directory_relation(
-                &request.backup_root,
-                &request.restore_dir,
-                "Backup root and Restore directory",
-            ),
-            Self::check_directory_relation(
-                &request.restore_dir,
-                request.source_dir.get(),
-                "Restore directory and Source directory",
-            ),
-        ];
-
-        let relation_result = RequiredAction::aggregate_no_cofirm(&relation_results);
-
-        if !relation_result.is_ok() {
-            return relation_result;
-        }
-
-        let directory_results = [
-            Self::check_directory("Source directory", request.source_dir.get()),
-            Self::check_directory("Backup root", &request.backup_root),
-            Self::check_directory("Restore directory", &request.restore_dir),
-        ];
-
-        let directory_result = RequiredAction::aggregate(&directory_results, |messages| {
-            let mut confirm = String::new();
-            for message in messages {
-                confirm.push_str(&format!("- {}\n", message))
-            }
-            confirm
-        });
-
-        if !directory_result.is_ok() {
-            return directory_result;
-        }
-
-        RequiredAction::Ok
     }
 }
 
