@@ -1,7 +1,7 @@
 {
   "name": "save-backup",
-  "version": "0.1.0",
-  "description": "",
+  "version": "0.1.1",
+  "description": "A small personal backup app",
   "type": "module",
   "scripts": {
     "dev": "vite dev",
